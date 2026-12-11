@@ -1,6 +1,5 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -9,7 +8,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   base: "/",
   root: DIR,
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   resolve: {
     alias: { "@": path.resolve(DIR, "src") },
     dedupe: ["react", "react-dom"],

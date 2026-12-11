@@ -1,112 +1,103 @@
-import { Defer } from "../components/Defer";
-import { TextReveal } from "@/components/corsair/text-reveal";
-import { TiltScroll } from "@/components/corsair/tilt-scroll";
-import { Spotlight } from "@/components/corsair/spotlight";
 import { Link } from "wouter";
-import { Arrow } from "../components/Arrow";
-import { Icon } from "../components/Icons";
-import { Mark } from "../components/Mark";
-import { ServiceCard } from "../components/cards";
-import { ProcessLine } from "../components/sections";
-import { Close, FaqList, Shot, Head, PageHeader, Quote, fromPrice } from "../components/ui";
-import { caseStudies, projectById, services, type Service } from "../site.config";
+import { Arrow, Msg, PageHead, Qa, Reply, Shot, TextLink, Title, WaButton, fromPrice, messageFor } from "../components/ui";
+import { caseStudies, process, projectById, replies, services, type Service } from "../site.config";
 
 export default function ServicePage({ s }: { s: Service }) {
   const proof = s.proofProject ? projectById(s.proofProject) : undefined;
   const cs = proof ? caseStudies.find((c) => c.project === proof.id) : undefined;
+  const m = messageFor(s.slug);
   const related = services.filter((x) => x.href !== s.href).slice(0, 3);
+  const words = s.h1.replace(/\.$/, "").split(" ");
+  const cut = Math.max(1, words.length - 2);
 
   return (
     <>
-      <PageHeader
+      <PageHead
         crumbs={[{ name: "Home", href: "/" }, { name: "Services", href: "/services" }, { name: s.label }]}
-        title={s.h1}
+        title={[words.slice(0, cut).join(" "), `*${words.slice(cut).join(" ")}`]}
         lead={s.lead}
-        aside={proof ? <TiltScroll timeline="root" flatBelow="md"><Shot p={proof} eager sizes="(max-width: 900px) 92vw, 44vw" /></TiltScroll> : <div className="ph-mark"><Mark /></div>}
-        bg="glyph"
+        aside={m ? <div style={{ display: "grid", gap: 14, maxWidth: 420, justifySelf: "end", width: "100%" }} data-rise=""><Msg m={m} where={`service_${s.slug}`} live /><Reply text={replies[s.slug]} /></div> : undefined}
       >
-        <Link href="/contact" className="btn" data-magnetic>Book a 30-minute call <Arrow /></Link>
+        <WaButton where={`service_${s.slug}`} text={`Hi AHOS, I'd like to talk about ${s.label.toLowerCase()}.`} />
         <span className="small"><b style={{ color: "var(--fg)" }}>{fromPrice(s.from)}</b>, {s.timeline.toLowerCase()}</span>
-      </PageHeader>
+      </PageHead>
 
-      <Defer>
-        <section className="sec statement signal" aria-label="Why it matters">
+      <div className="dome-wrap">
+        <section className="sec on-ink" data-dome="" aria-label="Why it matters">
           <div className="wrap">
-            <TextReveal as="p" trigger="scroll" dim={0.6} className="d d-6">{s.problem}</TextReveal>
+            <p className="t t-s" style={{ maxWidth: "24em", lineHeight: 1.1 }} data-rise="">{s.problem}</p>
           </div>
         </section>
-      </Defer>
+      </div>
 
-      <Defer>
-        <section className="sec" aria-labelledby="offers-title">
+      <div className="dome-wrap">
+        <section className="sec on-paper" data-dome="" aria-labelledby="offers-title">
           <div className="wrap">
-            <Head id="offers-title" title="What we build." lead="Each one designed screen by screen, signed off by you, then built by the people who designed it." />
-            <div className="of-grid">
+            <header className="sh">
+              <div><span className="kick">{s.label}</span><Title id="offers-title" size="m" lines={["What we", "*make"]} /></div>
+              <p className="lead" data-rise="">Each one designed screen by screen, signed off by you, then built by the people who designed it.</p>
+            </header>
+            <ol className="rows" data-stagger="">
               {s.offers.map((o, i) => (
-                <Spotlight key={o.name} asChild color="var(--primary)" size={340}><article className="cx">
-                  <div className="cx-top">
-                    <span className="cx-ico"><Icon name={s.slug} /></span>
-                    <span className="cx-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  </div>
+                <li key={o.name}>
+                  <span className="no">{String(i + 1).padStart(2, "0")}</span>
                   <h3>{o.name}</h3>
-                  <p className="cx-body">{o.body}</p>
+                  <p>{o.body}</p>
+                  <span />
                   <p className="tags">{o.tags.map((t) => <span key={t}>{t}</span>)}</p>
-                </article></Spotlight>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
-      </Defer>
+      </div>
 
       {proof && (
-        <section className="sec alt" aria-labelledby="proof-title">
-          <div className="wrap">
-            <div className="work">
-              <div className="work-media"><Link href={proof.caseStudy} tabIndex={-1} aria-hidden="true"><Shot p={proof} sizes="(max-width: 900px) 92vw, 62vw" /></Link></div>
-              <div className="work-text">
-                <p className="small" style={{ marginBottom: 12 }}>Case study</p>
-                <h2 id="proof-title" className="d d-5" style={{ marginBottom: 16 }}>{proof.name}</h2>
-                <p className="body" style={{ marginBottom: 28 }}>{proof.outcome}</p>
-                <Link href={proof.caseStudy} className="btn">Read the case study <Arrow /></Link>
+        <div className="dome-wrap">
+          <section className="sec on-stone" data-dome="" aria-labelledby="proof-title">
+            <div className="wrap wk">
+              {proof.shot ? <Link href={proof.caseStudy} className="wk-media" data-unmask="" tabIndex={-1} aria-hidden="true"><Shot p={proof} /></Link> : <div className="wk-media tile" aria-hidden="true"><b>{proof.name}</b></div>}
+              <div data-rise="">
+                <span className="kick">Case study</span>
+                <h2 id="proof-title" className="t" style={{ marginTop: 14, fontSize: "clamp(34px, 3.6vw, 56px)" }}>{proof.name}</h2>
+                <p className="body" style={{ marginTop: 16 }}>{proof.outcome}</p>
+                {cs?.quote && <blockquote className="quote" style={{ marginTop: 28 }}><p style={{ fontSize: 24 }}>“{cs.quote.text}”</p><cite>{cs.quote.name}, {cs.quote.role}</cite></blockquote>}
+                <div className="acts"><TextLink href={proof.caseStudy}>Read the case study</TextLink></div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       )}
-      {cs?.quote && <Quote {...cs.quote} />}
 
-      <Defer>
-        <section className="sec" aria-labelledby="proc-title">
+      <div className="dome-wrap">
+        <section className="sec on-orange" data-dome="" aria-labelledby="proc-title">
           <div className="wrap">
-            <Head id="proc-title" title="How it goes." lead="A free call, a fixed quote within 24 hours, designs you sign off, then the build." />
-            <ProcessLine />
+            <header className="sh">
+              <div><Title id="proc-title" size="m" lines={["How it", "*goes"]} /></div>
+              <p className="lead" data-rise="">A free call, a fixed quote within 24 hours, designs you sign off, then the build.</p>
+            </header>
+            <ol className="rows" data-stagger="">
+              {process.map((p, i) => (
+                <li key={p.name}><span className="no">{String(i + 1).padStart(2, "0")}</span><h3>{p.name}</h3><p>{p.body}</p><span className="when">{p.time}</span></li>
+              ))}
+            </ol>
           </div>
         </section>
-      </Defer>
+      </div>
 
-      <Defer>
-        <section className="sec alt" aria-labelledby="faq-title">
+      <div className="dome-wrap">
+        <section className="sec on-paper" data-dome="" aria-labelledby="faq-title">
           <div className="wrap qa-grid">
-            <header className="sticky"><h2 id="faq-title" className="d d-6">Straight answers.</h2></header>
-            <FaqList items={s.faqs} openFirst />
+            <header>
+              <Title id="faq-title" size="m" lines={["Straight", "*answers"]} />
+              <p className="small" style={{ marginTop: 28 }}>Also see</p>
+              <p className="tags" style={{ marginTop: 10 }}>{related.map((r) => <Link key={r.href} href={r.href}>{r.label}</Link>)}</p>
+              <div className="acts"><Link href="/contact" className="lnk">Book a 30-minute call <Arrow /></Link></div>
+            </header>
+            <Qa items={s.faqs} openFirst />
           </div>
         </section>
-      </Defer>
-
-      <Defer>
-        <section className="sec" aria-labelledby="rel-title">
-          <div className="wrap">
-            <h2 id="rel-title" className="d d-5" style={{ marginBottom: 32 }}>Often paired with</h2>
-            <div className="rel-grid">
-              {related.map((r) => <ServiceCard key={r.href} s={r} size="small" />)}
-            </div>
-          </div>
-        </section>
-      </Defer>
-
-      <Defer>
-        <Close where={s.slug} />
-      </Defer>
+      </div>
     </>
   );
 }

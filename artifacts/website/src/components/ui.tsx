@@ -1,148 +1,171 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { Link } from "wouter";
-import { Arrow } from "./Arrow";
-import { BASE, asset, site, money, type Project, type QA } from "../site.config";
+import { asset, leadMessages, services, site, type LeadMessage, type Project, type QA } from "../site.config";
 import { trackEvent } from "../lib/analytics";
-import { FxLayer } from "./fx/FxLayer";
-import { Backdrop, type BackdropKind } from "./backdrop/Backdrop";
-import { HighlightText } from "@/components/corsair/highlight-text";
 
-/* ---------- proof row ---------- */
+/* ---------- icons ---------- */
 
-export function Proof({ className = "" }: { className?: string }) {
+export function WaIcon() {
   return (
-    <ul className={`proof ${className}`}>
-      {site.proof.map((p) => (
-        <li key={p.label}>
-          <b>{p.value}</b>
-          <span>{p.label}</span>
-        </li>
-      ))}
-    </ul>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z" /></svg>
   );
 }
 
-/* ---------- screenshots: the real BrowserFrame and PhoneFrame (components/home/Frames.tsx) ---------- */
+export function Arrow() {
+  return <svg viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7h31M25 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
+}
 
-export { Shot, Phone, AriaVisual } from "./home/Frames";
+const ib = { viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+const ICONS: Record<string, ReactElement> = {
+  "web-development": (<><rect x="3.5" y="6" width="25" height="20" rx="3" /><path d="M3.5 11.5h25M9 17h8M9 21h13" /></>),
+  "ecommerce-development": (<><path d="M6.5 10h19l-1.4 15a2 2 0 0 1-2 1.8H9.9a2 2 0 0 1-2-1.8L6.5 10Z" /><path d="M11.5 13V9.5a4.5 4.5 0 0 1 9 0V13" /></>),
+  "mobile-app-development": (<><rect x="9" y="3.5" width="14" height="25" rx="3.2" /><path d="M14 7h4" /></>),
+  "custom-software": (<><rect x="3.5" y="5.5" width="25" height="21" rx="3" /><path d="m10 13 4 3.5-4 3.5M17 21h6" /></>),
+  "ai-development": (<><path d="M5 8.5A3.5 3.5 0 0 1 8.5 5h15A3.5 3.5 0 0 1 27 8.5v10a3.5 3.5 0 0 1-3.5 3.5H15l-5.5 4.5V22H8.5A3.5 3.5 0 0 1 5 18.5v-10Z" /><path d="M16 9.5v7M12.5 13h7" /></>),
+  "ui-ux-design": (<><path d="M5 27l3-9 12-12 6 6-12 12-9 3Z" /><path d="m16 10 6 6M8 18l6 6" /></>),
+  web3: (<><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" /><path d="M5 9.8 16 16l11-6.2M16 16v12.5" /></>),
+};
+export function Icon({ name }: { name: string }) {
+  return <svg {...ib}>{ICONS[name] ?? ICONS["web-development"]}</svg>;
+}
 
-/* ---------- facts list ---------- */
+/* ---------- type ---------- */
 
-export function Specs({ rows }: { rows: [string, ReactNode][] }) {
+/**
+ * A title in lines. A line written as "*text" gets the tilted highlight.
+ * data-split lets the motion layer slide each line up out of a mask.
+ */
+export function Title({ lines, as: Tag = "h2", size = "l", id, className = "" }: { lines: string[]; as?: "h1" | "h2" | "h3"; size?: "xl" | "l" | "m" | "s"; id?: string; className?: string }) {
   return (
-    <dl className="specs">
-      {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-    </dl>
+    <Tag id={id} className={`t t-${size} ${className}`} data-split="">
+      {lines.map((l, i) => l.startsWith("*")
+        ? <span key={i} className="ln"><span className="hl" data-hl="">{l.slice(1)}</span></span>
+        : <span key={i} className="ln">{l}</span>)}
+    </Tag>
   );
 }
 
-/* ---------- labelled placeholder (no generated imagery) ---------- */
+export const Kicker = ({ children }: { children: ReactNode }) => <span className="kick">{children}</span>;
 
-export function Placeholder({ label, ratio }: { label: string; ratio?: string }) {
+/* ---------- buttons ---------- */
+
+/** The main action everywhere: a WhatsApp message to the studio, with a ready-written first line. */
+export function WaButton({ children = "Message us on WhatsApp", text, where, size, className = "" }: { children?: ReactNode; text?: string; where: string; size?: "sm"; className?: string }) {
+  const href = text ? `${site.contact.whatsapp}?text=${encodeURIComponent(text)}` : site.contact.whatsappHello;
   return (
-    <div className="ph-box" role="img" aria-label={label} style={ratio ? { aspectRatio: ratio } : undefined}>
-      <span>{label}</span>
+    <a className={`btn ${size ?? ""} ${className}`} href={href} target="_blank" rel="noopener noreferrer" data-roll="" data-magnet="" onClick={() => trackEvent("whatsapp_click", { where })}>
+      <WaIcon /><span className="lbl">{children}</span>
+    </a>
+  );
+}
+
+export function LinkBtn({ href, children, ghost }: { href: string; children: ReactNode; ghost?: boolean }) {
+  return <Link href={href} className={`btn ${ghost ? "ghost" : "solid"}`} data-roll="" data-magnet=""><span className="lbl">{children}</span></Link>;
+}
+
+export function TextLink({ href, children }: { href: string; children: ReactNode }) {
+  const ext = /^https?:/.test(href);
+  return ext
+    ? <a className="lnk" href={href} target="_blank" rel="noopener noreferrer">{children} <Arrow /></a>
+    : <Link className="lnk" href={href}>{children} <Arrow /></Link>;
+}
+
+/* ---------- chips and messages ---------- */
+
+export function Chip({ label, s, button, k }: { label: string; s: string; button?: boolean; k?: number }) {
+  const inner = <><span className="fill" /><span className="pip" /><span className="lbl">{label}</span></>;
+  return button
+    ? <button type="button" className="chip" data-s={s} data-k={k}>{inner}</button>
+    : <span className="chip" data-s={s}>{inner}</span>;
+}
+
+export const serviceShort = (slug: string) => services.find((x) => x.slug === slug)?.short ?? "";
+
+export function waText(t: string) {
+  return `${site.contact.whatsapp}?text=${encodeURIComponent(t)}`;
+}
+
+/** A message a visitor might send. Tapping it opens WhatsApp with it typed. */
+export function Msg({ m, where, live }: { m: LeadMessage; where: string; live?: boolean }) {
+  return (
+    <a className={`msg${live ? " live" : ""}`} href={waText(m.t)} target="_blank" rel="noopener noreferrer" data-s={m.s} onClick={() => trackEvent("whatsapp_click", { where, message: m.s })}>
+      <span className="card">
+        <span className="top"><span className="tag"><em lang={m.l}>{m.name}</em><span className="svc">{serviceShort(m.s)}</span></span><span className="time">now</span></span>
+        <span className="p" lang={m.l} dir="auto">{m.t}</span>
+        {m.g && <span className="gloss" style={{ display: "block" }}>→ {m.g}</span>}
+        <span className="send">Tap to send ↗</span>
+      </span>
+    </a>
+  );
+}
+
+export function Reply({ text }: { text: string }) {
+  return (
+    <div className="reply">
+      <div className="who"><span className="dot"><svg viewBox="285 2 175 198" aria-hidden="true"><polygon points="293,10 385,10 385,52 334,52" fill="currentColor" /><polygon points="392,11 434,52 434,151 392,110" fill="currentColor" /><polygon points="359,149 409,149 451,192 359,192" fill="currentColor" /><polygon points="310,51 353,93 353,191 310,149" fill="currentColor" /></svg></span><span>AHOS</span><span>replied</span></div>
+      <p>{text}</p>
     </div>
   );
 }
 
-/* ---------- marker for what only the owner can supply ---------- */
+export const messageFor = (slug: string) => leadMessages.find((m) => m.s === slug);
 
-const SHOW_NEED = import.meta.env.DEV || BASE !== "";
-
-/** Marks content that only JeanPaul can supply. Shown in dev and preview builds, never on the live site. */
-export function Need({ children }: { children: ReactNode }) {
-  if (!SHOW_NEED) return null;
-  return <span className="need" data-need="">[NEED FROM JEANPAUL: {children}]</span>;
-}
-
-/* ---------- breadcrumbs ---------- */
+/* ---------- page header ---------- */
 
 export function Crumbs({ items }: { items: { name: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb">
       <ol className="crumbs">
-        {items.map((c, i) => (
-          <li key={c.name}>{c.href && i < items.length - 1 ? <Link href={c.href}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}</li>
-        ))}
+        {items.map((c) => <li key={c.name}>{c.href ? <Link href={c.href}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}</li>)}
       </ol>
     </nav>
   );
 }
 
-/* ---------- page header ---------- */
-
-/**
- * The header every inner page opens with: a dark band in both themes with a real background from
- * Corsair UI behind it (see components/backdrop). The headline is plain text with no script, so
- * inner pages do not load the animation library for it.
- */
-export function PageHeader({ crumbs, title, lead, children, aside, proof = false, bg = "glyph" }: { crumbs: { name: string; href?: string }[]; title: ReactNode; lead?: ReactNode; children?: ReactNode; aside?: ReactNode; proof?: boolean; bg?: BackdropKind }) {
+export function PageHead({ crumbs, title, lead, aside, children, tone = "on-paper" }: { crumbs: { name: string; href?: string }[]; title: string[]; lead?: ReactNode; aside?: ReactNode; children?: ReactNode; tone?: string }) {
   return (
-    <header className="ph fx-dark bg-host fx-host">
-      <Backdrop kind={bg} />
-      <div className={`wrap ph-in${aside ? "" : " solo"}`}>
-        <div className="ph-main">
-          <Crumbs items={crumbs} />
-          <h1 className="d d-6">{title}</h1>
-          {lead && <p className="lead">{lead}</p>}
-          {children && <div className="acts">{children}</div>}
-          {proof && <Proof />}
+    <section className={`ph ${tone}`}>
+      <div className="wrap">
+        <Crumbs items={crumbs} />
+        <div className={`ph-grid${aside ? "" : " solo"}`}>
+          <div>
+            <Title as="h1" size="l" lines={title} />
+            {lead && <p className="lead" data-rise="">{lead}</p>}
+            {children && <div className="acts" data-rise="">{children}</div>}
+          </div>
+          {aside}
         </div>
-        {aside && <div className="ph-aside">{aside}</div>}
       </div>
-    </header>
+    </section>
   );
 }
 
-/** The accent word in a headline: orange, with a hand-drawn line drawn under it as it appears. */
-export function Hl({ children }: { children: ReactNode }) {
-  return <HighlightText variant="scribble" className="hl" markerClassName="text-primary" delay={350}>{children}</HighlightText>;
-}
+/* ---------- media ---------- */
 
-/* ---------- section head ---------- */
-
-export function Head({ id, title, lead, as = "h2" }: { id?: string; title: ReactNode; lead?: ReactNode; as?: "h1" | "h2" }) {
-  const T = as;
+export function Shot({ p, eager, small }: { p: Project; eager?: boolean; small?: boolean }) {
+  if (!p.shot) return null;
   return (
-    <header className="head">
-      <T id={id} className="d d-5">{title}</T>
-      {lead && <p className="lead">{lead}</p>}
-    </header>
+    <img src={asset(`/work/d-${p.shot}${small ? "-880" : ""}.webp`)} srcSet={`${asset(`/work/d-${p.shot}-880.webp`)} 880w, ${asset(`/work/d-${p.shot}.webp`)} 1440w`}
+      sizes="(max-width: 860px) 92vw, 56vw" width={1440} height={900} alt={`${p.name}, the ${p.what.toLowerCase()} we built`} loading={eager ? "eager" : "lazy"} decoding="async" />
   );
 }
 
-/* ---------- FAQ ---------- */
+/* ---------- questions ---------- */
 
-export function FaqList({ items, openFirst = false }: { items: QA[]; openFirst?: boolean }) {
+export function Qa({ items, openFirst }: { items: QA[]; openFirst?: boolean }) {
   return (
     <div className="qa">
       {items.map((f, i) => (
         <details key={f.q} open={openFirst && i === 0}>
           <summary>{f.q}<i aria-hidden="true" /></summary>
-          <p>{f.a}</p>
+          <p className="a">{f.a}</p>
         </details>
       ))}
     </div>
   );
 }
 
-/* ---------- quote ---------- */
-
-export function Quote({ text, name, role }: { text: string; name: string; role: string }) {
-  return (
-    <section className="sec quote" aria-label="What a client says">
-      <figure className="wrap">
-        <blockquote>{text}</blockquote>
-        <figcaption>
-          <span><b>{name}</b>, {role}</span>
-        </figcaption>
-      </figure>
-    </section>
-  );
-}
-
-/* ---------- Beirut clock (client only, so the server markup never disagrees) ---------- */
+/* ---------- Beirut clock ---------- */
 
 export function useBeirut() {
   const [s, set] = useState<{ time: string; atDesk: boolean } | null>(null);
@@ -160,40 +183,4 @@ export function useBeirut() {
   return s;
 }
 
-/* ---------- closing CTA ---------- */
-
-export function Close({ title = "Tell us what you're building.", where }: { title?: string; where: string }) {
-  const clock = useBeirut();
-  return (
-    <section className="sec close grain fx-host fx-dark" aria-labelledby="close-title">
-      <FxLayer kind="arcs" />
-      <div className="wrap">
-        <h2 id="close-title" className="d d-6">{title}</h2>
-        <p className="lead">
-          A real person replies within {site.contact.replyWithin} with a plan and a fixed quote.
-          {clock && <> It is <span className="clock">{clock.time}</span> in Beirut, {clock.atDesk ? "and we are online." : "so expect us first thing in the morning."}</>}
-        </p>
-        <div className="acts">
-          <a href={site.contact.whatsappHello} className="btn btn-wa btn-lg" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { where })}><WhatsAppIcon /> Message us on WhatsApp</a>
-        </div>
-        <ul className="ways">
-          <li><Link href="/contact" onClick={() => trackEvent("cta_click", { where: `${where}_call` })}><span className="way-t">Book a 30-minute call</span><span className="how">Free, no obligation</span><Arrow size={22} /></Link></li>
-          <li><a href={`mailto:${site.contact.email}`} onClick={() => trackEvent("email_click", { where })}><span className="way-t">Write to us</span><span className="how">{site.contact.email}</span><Arrow size={22} /></a></li>
-          <li><a href={`tel:${site.contact.phoneE164}`} onClick={() => trackEvent("phone_click", { where })}><span className="way-t">Call us</span><span className="how">{site.contact.phone}</span><Arrow size={22} /></a></li>
-        </ul>
-        <p className="close-need"><Need>your booking link (Cal.com, Calendly or similar), to replace the contact page behind Book a call</Need></p>
-      </div>
-    </section>
-  );
-}
-
-export const fromPrice = (n: number) => `From ${money(n)}`;
-
-/** The WhatsApp glyph, drawn simply so it inherits the button colour. */
-export function WhatsAppIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}>
-      <path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" />
-    </svg>
-  );
-}
+export const fromPrice = (n: number) => `From $${n.toLocaleString("en-US")}`;

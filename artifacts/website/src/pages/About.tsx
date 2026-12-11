@@ -1,104 +1,89 @@
-import { Defer } from "../components/Defer";
-import { Spotlight } from "@/components/corsair/spotlight";
-import { Link } from "wouter";
-import { Arrow } from "../components/Arrow";
-import { Icon } from "../components/Icons";
-import { CountUp } from "../components/kit";
-import { Founder, ProcessLine, Testimonials, WhereWeWork } from "../components/sections";
-import { Marquee } from "../components/Marquee";
-import { Close, Head, PageHeader, Hl } from "../components/ui";
-import { caseStudies, clientReviews, services, site } from "../site.config";
+import { LinkBtn, PageHead, Title, WaButton } from "../components/ui";
+import { asset, caseStudies, clientReviews, process, site } from "../site.config";
 
-const DISCIPLINES = [
-  { icon: "design", name: "Designers", body: "Interfaces and brands, drawn screen by screen and signed off by you before anything is built." },
-  { icon: "engineering", name: "Engineers", body: "Websites, online stores, mobile apps and custom software that stay fast and keep working." },
-  { icon: "ai", name: "AI engineers", body: "Assistants, bots and automation that answer your customers and take work off your team." },
-  { icon: "motion", name: "Animators", body: "Motion and 3D, like the reels in our Lab, for launches, ads and the moments on your site." },
+const CRAFTS = [
+  { name: "Designers", body: "Interfaces and brands, drawn screen by screen and signed off by you before anything is built." },
+  { name: "Engineers", body: "Websites, online stores, mobile apps and custom software that stay fast and keep working." },
+  { name: "AI engineers", body: "Assistants, bots and automation that answer your customers and take work off your team." },
+  { name: "Animators", body: "Motion and 3D, like the reels in our Lab, for launches, ads and the moments on your site." },
 ];
 
 export default function About() {
   const quotes = [...clientReviews, ...caseStudies.flatMap((c) => (c.quote ? [c.quote] : []))];
   return (
     <>
-      <PageHeader
-        crumbs={[{ name: "Home", href: "/" }, { name: "About" }]}
-        title={<>Freelancers who became a <Hl>studio</Hl>.</>}
-        lead={`We started as individual freelancers with day jobs. Today AHOS is a team of designers, engineers, AI engineers and animators that builds and ships together, for clients in ${site.areasLine}.`}
-        bg="glyph"
-      >
-        <Link href="/contact" className="btn" data-magnetic>Talk to us <Arrow /></Link>
-        <Link href="/work" className="btn btn-ghost">See our work</Link>
-      </PageHeader>
+      <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "About" }]} title={["Freelancers who", "*became a studio"]}
+        lead={`We started as individual freelancers with day jobs. Today AHOS is a team of designers, engineers, AI engineers and animators that builds and ships together, for clients in ${site.areasLine}.`}>
+        <WaButton where="about_head" />
+        <LinkBtn href="/work" ghost>See our work</LinkBtn>
+      </PageHead>
 
-      <Defer>
-        <section className="sec" aria-labelledby="story-title">
-          <div className="wrap about-story">
-            <h2 id="story-title" className="d d-5">How it started.</h2>
+      <section className="sec tight on-paper" style={{ paddingTop: 0 }} aria-label="AHOS in numbers">
+        <div className="wrap">
+          <ul className="facts" data-stagger="">
+            <li><b>100+</b><span>projects delivered</span></li>
+            <li><b>{site.founded}</b><span>the year we founded AHOS</span></li>
+            <li><b>4</b><span>regions: Lebanon, the US, Europe and Oman</span></li>
+            <li><b>30</b><span>days of free fixes after every launch</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <div className="dome-wrap">
+        <section className="sec on-ink" data-dome="" aria-labelledby="founder-title">
+          <div className="wrap founder">
+            <figure data-rise=""><img src={asset("/team/jean-paul-400.webp")} width={400} height={400} alt="Jean Paul, founder of AHOS" loading="lazy" decoding="async" /></figure>
             <div>
-              <p>AHOS began with freelancers. Each of us had a full-time job and clients on the side, and Jean Paul was building for Web3 projects. We met through the work.</p>
-              <p>In {site.founded} we founded AHOS together. The different jobs we each did became one studio, and a group of individual freelancers became a team that plans, designs, builds and ships together.</p>
-              <p>We have delivered more than 100 projects since. The aim has not changed: the best results at the best price, with the people who designed your product building it.</p>
+              <span className="kick">The founder</span>
+              <Title id="founder-title" size="m" lines={["The person", "*you will talk to"]} />
+              <div className="prose lead" style={{ marginTop: 26 }} data-rise="">
+                <p>I'm Jean Paul, the founder of AHOS. I started as a freelancer, building for Web3 projects while I still had a full-time job and was studying Management Information Systems.</p>
+                <p>Along the way I met people who worked the same way, and in {site.founded} we founded AHOS together. We went from individual freelancers to a team that designs, builds and ships together.</p>
+                <p>Today that team includes designers, engineers, AI engineers and animators. We have delivered more than 100 projects for clients in {site.areasLine}, and the goal is still the same: the best results at the best price.</p>
+              </div>
+              <p className="sign founder-sign"><b>Jean Paul</b>Founder, AHOS</p>
             </div>
           </div>
         </section>
-      </Defer>
+      </div>
 
-      <Defer>
-        <section className="sec" style={{ paddingTop: 0 }} aria-label="AHOS in numbers">
+      <div className="dome-wrap">
+        <section className="sec on-paper" data-dome="" aria-labelledby="crafts-title">
           <div className="wrap">
-            <ul className="band">
-              <li><b><CountUp text="100+" /></b><span>projects delivered</span></li>
-              <li><b>{site.founded}</b><span>the year we founded AHOS</span></li>
-              <li><b><CountUp text="4" /></b><span>regions: Lebanon, the US, Europe and Oman</span></li>
-              <li><b><CountUp text="30" /></b><span>days of free fixes after every launch</span></li>
-            </ul>
+            <header className="sh">
+              <div><Title id="crafts-title" size="l" lines={["One team,", "*four crafts"]} /></div>
+              <p className="lead" data-rise="">You do not hand your project from agency to agency. The people who design it are the people who build it.</p>
+            </header>
+            <ol className="rows" data-stagger="">
+              {CRAFTS.map((c, i) => <li key={c.name} style={{ gridTemplateColumns: "56px minmax(0,1fr) minmax(0,1.4fr)" }}><span className="no">{String(i + 1).padStart(2, "0")}</span><h3>{c.name}</h3><p>{c.body}</p></li>)}
+            </ol>
           </div>
         </section>
-      </Defer>
+      </div>
 
-      <Defer>
-        <Marquee items={services.map((s) => s.label)} />
-      </Defer>
-
-      <Defer>
-        <section className="sec alt" aria-labelledby="team-title">
+      <div className="dome-wrap">
+        <section className="sec on-orange" data-dome="" aria-labelledby="how-title">
           <div className="wrap">
-            <Head id="team-title" title="One team, four crafts." lead="You do not hand your project from agency to agency. The people who design it are the people who build it." />
-            <div className="disc-grid">
-              {DISCIPLINES.map((d) => (
-                <Spotlight key={d.name} asChild color="var(--primary)" size={340}><article className="cx">
-                  <span className="cx-ico"><Icon name={d.icon} /></span>
-                  <h3>{d.name}</h3>
-                  <p className="cx-body">{d.body}</p>
-                </article></Spotlight>
-              ))}
+            <header className="sh"><div><Title id="how-title" size="l" lines={["Five steps,", "*every time"]} /></div><p className="lead" data-rise="">From the first call to launch day you always know what happens next.</p></header>
+            <ol className="rows" data-stagger="">
+              {process.map((p, i) => <li key={p.name}><span className="no">{String(i + 1).padStart(2, "0")}</span><h3>{p.name}</h3><p>{p.body}</p><span className="when">{p.time}</span></li>)}
+            </ol>
+          </div>
+        </section>
+      </div>
+
+      {quotes.length > 0 && (
+        <div className="dome-wrap">
+          <section className="sec on-paper" data-dome="" aria-labelledby="said-title">
+            <div className="wrap">
+              <Title id="said-title" size="m" lines={["In their", "*own words"]} />
+              <div style={{ display: "grid", gap: 56, marginTop: 48 }} data-stagger="">
+                {quotes.map((q) => <blockquote key={q.name} className="quote" style={{ maxWidth: "36em" }}><p style={{ fontSize: "clamp(22px, 2.4vw, 34px)" }}>“{q.text}”</p><cite>{q.name}, {q.role}</cite></blockquote>)}
+              </div>
             </div>
-          </div>
-        </section>
-      </Defer>
-
-      <Defer>
-        <Founder />
-      </Defer>
-
-      <Defer>
-        <section className="sec" aria-labelledby="how-title">
-          <div className="wrap">
-            <Head id="how-title" title="Five steps, the same every time." lead="From the first call to launch day you always know what happens next." />
-            <ProcessLine />
-          </div>
-        </section>
-      </Defer>
-
-      <Defer>
-        <WhereWeWork />
-      </Defer>
-      <Defer>
-        <Testimonials items={quotes} />
-      </Defer>
-      <Defer>
-        <Close where="about" title="Let's build something together." />
-      </Defer>
+          </section>
+        </div>
+      )}
     </>
   );
 }

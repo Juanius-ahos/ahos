@@ -1,9 +1,7 @@
-import { Suspense, lazy, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Route, Router, Switch, useLocation } from "wouter";
-import { ScrollProgress } from "@/components/corsair/scroll-progress";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
-import { GlobalGlyph } from "./components/fx/GlobalGlyph";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import ServicePage from "./pages/Service";
@@ -19,9 +17,6 @@ import About from "./pages/About";
 import LabPage from "./pages/LabPage";
 import FreeCheckPage from "./pages/FreeCheckPage";
 import { BASE, caseStudies, routeFor, services, site } from "./site.config";
-
-/** The component kit preview exists only under `pnpm dev`; the build never includes it. */
-const Kit = import.meta.env.DEV ? lazy(() => import("./pages/Kit")) : null;
 
 /**
  * Tells main.tsx the first render has been committed. The motion layer rewrites
@@ -45,7 +40,6 @@ function HeadSync() {
       document.querySelector('meta[name="description"]')?.setAttribute("content", r.description);
       document.querySelector('link[rel="canonical"]')?.setAttribute("href", `${site.url}${r.path === "/" ? "/" : r.path + "/"}`);
     }
-    if (!location.hash) window.scrollTo(0, 0);
     import("./motion/motion").then((m) => m.rebindMotion()).catch(() => {});
     window.gtag?.("event", "page_view", { page_path: loc });
   }, [loc]);
@@ -80,7 +74,6 @@ function Routes() {
       <Route path="/about"><About /></Route>
       <Route path="/lab"><LabPage /></Route>
       <Route path="/free-website-check"><FreeCheckPage /></Route>
-      {Kit ? [<Route key="kit" path="/kit"><Suspense fallback={null}><Kit /></Suspense></Route>] : []}
       <Route><NotFound /></Route>
     </Switch>
   );
@@ -90,8 +83,6 @@ export default function App({ ssrPath }: { ssrPath?: string }) {
   return (
     <Router base={BASE} ssrPath={ssrPath ? `${BASE}${ssrPath}` : undefined}>
       <a href="#main" className="skip">Skip to content</a>
-      <GlobalGlyph />
-      <ScrollProgress />
       <Nav />
       <main id="main">
         <RouteFade><Routes /></RouteFade>

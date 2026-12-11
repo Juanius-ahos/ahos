@@ -7,12 +7,11 @@
     <script>
       (function () {
         var d = document.documentElement;
-        try { var t = localStorage.getItem("ahos-theme"); if (t === "light" || t === "dark") d.dataset.theme = t; } catch (e) {}
         if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.remove("js-intro");
+        // whatever happens, the first screen is never held back for more than three seconds
+        setTimeout(function () { d.classList.remove("js-intro"); }, 3000);
       })();
     </script>
-    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.png" />
@@ -22,7 +21,7 @@
   <body>
     <div id="top"></div>
     <div id="root"><!--app--></div>
-    <noscript><style>.js-intro .hero-mark .tile, .js-intro [data-split] { opacity: 1 !important; animation: none !important; }</style></noscript>
+    <noscript><style>.js-intro [data-intro] { visibility: visible !important; }</style></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
