@@ -161,6 +161,19 @@ export const projects: Project[] = [
     flagship: true,
   },
   {
+    id: "aleph",
+    name: "Aleph Printing & Graphics",
+    what: "Three-language site",
+    where: "Beirut, Lebanon",
+    year: "2026",
+    outcome: "One of Lebanon's first printing houses, founded in 1972, now has a site in English, French and Arabic with a page for every industry it prints for and a quote request in three steps.",
+    live: "https://www.aleph.com.lb",
+    liveLabel: "aleph.com.lb",
+    caseStudy: "/work/aleph-printing",
+    shot: "aleph",
+    flagship: true,
+  },
+  {
     id: "aria",
     name: "ARIA",
     what: "AI assistant",
@@ -209,9 +222,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const alsoBuilt = [
-  { name: "Aleph", href: "https://www.aleph.com.lb" },
-];
+export const alsoBuilt: { name: string; href: string }[] = [];
 
 export interface CaseStudy {
   slug: string;
@@ -315,6 +326,23 @@ export const caseStudies: CaseStudy[] = [
       { name: "The last message", body: "The footer is a composer. Whatever you type opens in WhatsApp, ready to send." },
     ],
     now: "The site is finished and handed over, ready to go live on Issam's own domain.",
+  },
+  {
+    slug: "aleph-printing",
+    project: "aleph",
+    title: "A printing house from 1972, on a site built for how buyers ask.",
+    lead: "Aleph Printing & Graphics has printed labels, packaging, books and secure documents in Beirut since 1972. We built its website in English, French and Arabic, with a page for each industry it serves and a quote request that asks the questions a printer needs answered.",
+    services: ["Interface design", "Web development", "Multilingual SEO", "Quote flow"],
+    facts: [["3", "languages: English, French and Arabic"], ["6", "industry pages, from pharmaceutical to security printing"], ["3", "steps in the quote request: contact, specs, review"]],
+    brief:
+      "Aleph's buyers are pharmaceutical companies, food and cosmetic brands, publishers and institutions, in Lebanon and abroad. Each of them needs to see that Aleph prints for their industry, and then send a request the press can actually quote from.",
+    built: [
+      { name: "The press, first", body: "The first screen is the printing press itself, with a quote request and the work one tap away." },
+      { name: "A page per industry", body: "Pharmaceutical, food packaging, cosmetic packaging, luxury packaging, books and publishing, and security printing, each with its own address for search." },
+      { name: "A quote in three steps", body: "Contact, then the specs a printer needs (category, quantity, size, pages, colours, material, artwork), then a review before it is sent." },
+      { name: "Three languages, and WhatsApp", body: "English, French and Arabic, a shop for Aleph's own printed products, and WhatsApp on every page." },
+    ],
+    now: "The site is live at aleph.com.lb.",
   },
   {
     slug: "aria",
@@ -675,19 +703,20 @@ export const services: Service[] = [
 ];
 
 /**
- * The homepage hero's messages: things people really ask us, in the languages we work in.
- * Tapping one opens WhatsApp with it typed. `s` is the service slug it lights up, `g` the English gloss.
+ * The homepage hero's messages: things people really ask us. Tapping one opens WhatsApp with it typed.
+ * `who` is the kind of business asking, `s` the service slug it lights up, `g` what we would build for it.
  */
-export interface LeadMessage { l: "en" | "ar" | "fr"; name: string; s: string; t: string; g?: string }
+export interface LeadMessage { who: string; s: string; t: string; g: string }
 
 export const leadMessages: LeadMessage[] = [
-  { l: "en", name: "English", s: "ecommerce-development", t: "I sell shoes on Instagram. Can you build me a store with cash on delivery?" },
-  { l: "ar", name: "العربية", s: "web-development", t: "بدي موقع لمطعمي يشتغل منيح عالموبايل.", g: "I want a website for my restaurant that works well on phones." },
-  { l: "fr", name: "Français", s: "ui-ux-design", t: "Notre site a l'air daté. Vous pouvez le refaire ?", g: "Our site looks dated. Can you redo it?" },
-  { l: "en", name: "English", s: "ai-development", t: "Can you build a Telegram bot that alerts me when a token makes a double bottom?" },
-  { l: "ar", name: "العربية", s: "ai-development", t: "بدي حدا يرد على زبائني عالواتساب ٢٤ ساعة.", g: "I want something answering my customers on WhatsApp, 24 hours a day." },
-  { l: "en", name: "English", s: "mobile-app-development", t: "We need a booking app for our clinic, on iOS and Android." },
-  { l: "fr", name: "Français", s: "custom-software", t: "Il nous faut un tableau de bord pour suivre nos commandes.", g: "We need a dashboard to track our orders." },
+  { who: "Shoe shop", s: "ecommerce-development", t: "I sell shoes on Instagram. Can you build me a store with cash on delivery?", g: "An online store, cash on delivery" },
+  { who: "Restaurant", s: "web-development", t: "I want a website for my restaurant that works well on phones.", g: "A fast site with the menu and WhatsApp orders" },
+  { who: "Agency", s: "ui-ux-design", t: "Our site looks dated. Can you redo it?", g: "A redesign, signed off in Figma first" },
+  { who: "Trader", s: "ai-development", t: "Can you build a Telegram bot that alerts me when a token makes a double bottom?", g: "A Telegram alert bot" },
+  { who: "Clinic", s: "mobile-app-development", t: "We need a booking app for our clinic, on iOS and Android.", g: "A booking app on both stores" },
+  { who: "Retailer", s: "ai-development", t: "I want something answering my customers on WhatsApp, 24 hours a day.", g: "An AI assistant, like ARIA" },
+  { who: "Distributor", s: "custom-software", t: "We need a dashboard to track our orders.", g: "A dashboard built around your team" },
+  { who: "Token project", s: "web3", t: "We need a staking dApp, and the contracts checked before launch.", g: "Audited contracts and a clear wallet flow" },
 ];
 
 /** What we reply on each service's panel. Short, true, and in our voice. */
@@ -866,7 +895,7 @@ const caseRoutes: RouteMeta[] = caseStudies.map((c) => {
 export const routes: RouteMeta[] = [
   { path: "/", title: "AHOS | Design and Engineering Studio in Beirut: Websites, Apps and AI", description: "AHOS is a design and engineering studio in Beirut, Lebanon. We design and build websites, online stores, mobile apps, AI assistants and custom software for businesses in Lebanon, the US, Europe and Oman. Fixed quotes, and you own the code.", priority: 1 },
   { path: "/services", title: "Services | Websites, Stores, Apps, Software and AI | AHOS", description: "Everything AHOS designs and builds in Beirut: websites, online stores, mobile apps, custom software, AI automation, interface design and Web3, each with a start-from price.", crumb: "Services", priority: 0.9 },
-  { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, Issam Albalushi's Gulf business site, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
+  { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, Issam Albalushi's Gulf business site, Aleph Printing & Graphics, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
   ...servicesRoutes,
   ...caseRoutes,
   { path: "/pricing", title: "Pricing | Fixed Quotes, Start-From Prices | AHOS Beirut", description: "AHOS pricing: design from $200, websites from $300, stores and AI from $500, apps from $1,000, custom software from $1,500. Every project gets a fixed quote in writing.", crumb: "Pricing", priority: 0.8 },
