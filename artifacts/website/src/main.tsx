@@ -9,36 +9,22 @@ const path = window.location.pathname.slice(BASE.length).replace(/\/+$/, "") || 
 if (root.hasChildNodes()) hydrateRoot(root, <App ssrPath={path} />);
 else createRoot(root).render(<App />);
 
-/** Work that never belongs on the critical path: analytics, motion, retrying queued leads. */
+/** Work that never belongs on the critical path. */
 function later(fn: () => void) {
   const run = () => ("requestIdleCallback" in window ? (window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(fn) : setTimeout(fn, 200));
   if (document.readyState === "complete") run();
   else window.addEventListener("load", run, { once: true });
 }
 
-// Motion starts once React has hydrated, because it rewrites headlines and React must see the HTML it
-// rendered. A page whose first screen has a headline intro starts it straight away. A page with no
-// scripted motion at all (the homepage) never loads GSAP: smooth scrolling runs on Lenis alone, once
-// the browser has settled, so the first paint and the first taps are never in its way.
-const HOOKS = "[data-split],[data-reveal-tile],[data-float],[data-draw],[data-more],[data-hero]";
-const scripted = !!document.querySelector(HOOKS);
-const needsIntro = !!document.querySelector("[data-split]");
+// Motion starts once React has hydrated, because it rewrites headlines and labels and React must see the
+// HTML it rendered first. Until then the first screen's animated parts wait unseen (.js-intro).
 const hydrated = new Promise<void>((resolve) => window.addEventListener("ahos:hydrated", () => resolve(), { once: true }));
-const settled = () => new Promise<void>((resolve) => {
-  if (needsIntro) return resolve();
-  const go = () => window.setTimeout(resolve, 1500);
-  if (document.readyState === "complete") go();
-  else window.addEventListener("load", go, { once: true });
-});
-if (scripted) {
-  hydrated.then(settled).then(() => import("./motion/motion")).then((m) => m.startMotion()).catch(() => document.documentElement.classList.remove("js-intro"));
-} else {
-  document.documentElement.classList.remove("js-intro");
-  hydrated.then(settled).then(() => import("./motion/lenis")).then((m) => m.startLenis()).catch(() => {});
-}
-// sections hydrated later (see Defer) get their motion hooks re-read
-window.addEventListener("ahos:refresh", () => { if (scripted) import("./motion/motion").then((m) => m.refreshMotion()).catch(() => {}); });
-import("./motion/magnetic").then((m) => m.startMagnetic()).catch(() => {});
+hydrated
+  .then(() => import("./motion/motion"))
+  .then((m) => m.startMotion())
+  .catch(() => document.documentElement.classList.remove("js-intro"));
+
+later(() => retryPendingLeads?.());
 
 // GA4 waits for the first interaction, or twelve seconds, whichever comes first.
 function loadGa() {

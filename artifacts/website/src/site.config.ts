@@ -19,7 +19,7 @@ export const site = {
   founded: "2023",
   locale: "en_US",
   lang: "en",
-  themeColor: "#17181b",
+  themeColor: "#fbf7f2",
 
   contact: {
     email: "info@ahos.xyz",
@@ -146,6 +146,19 @@ export const projects: Project[] = [
     shot: "threads",
     flagship: true,
     buildLog: ["Staging each brand on a 3D stand", "Showing live stock per brand", "Cash on delivery, all over Lebanon", "Free delivery over $100", "Shaping every page for one thumb"],
+  },
+  {
+    id: "interpreter",
+    name: "Issam Albalushi, Gulf business",
+    what: "One-page business website",
+    where: "Dubai, UAE",
+    year: "2026",
+    outcome: "Company setup, visas, translation and interpreting in Dubai, where a visitor in any of eleven languages can tap a ready-written message and send it on WhatsApp.",
+    live: "https://premium-interpreter-preview.vercel.app",
+    liveLabel: "See the site",
+    caseStudy: "/work/issam-gulf-business",
+    shot: "interpreter",
+    flagship: true,
   },
   {
     id: "aria",
@@ -285,6 +298,23 @@ export const caseStudies: CaseStudy[] = [
       ],
       need: "a real result, such as orders a month since launch",
     },
+  },
+  {
+    slug: "issam-gulf-business",
+    project: "interpreter",
+    title: "Business in the Gulf, in your own language.",
+    lead: "Issam Albalushi also helps people do business in Dubai: company setup, visas, certified translation, interpreting, and the lawyers and property agents he trusts. We built him a one-page site where every visitor starts the conversation in their own language.",
+    services: ["Art direction", "Interface design", "Motion", "Web development"],
+    facts: [["11", "languages the first-screen messages are written in"], ["6", "services, each one WhatsApp message away"], ["1", "page, no build step, ready for any static host"]],
+    brief:
+      "Issam's clients come to Dubai from China, Russia, Germany, Spain and across the Gulf. The site had to say what he handles in seconds and let each of them write to him in their own language, with no form in the way.",
+    built: [
+      { name: "Messages, not menus", body: "The first screen is a stack of real messages in eleven languages. Tap one and WhatsApp opens with it already typed, while the service it needs lights up below." },
+      { name: "A street that slides past", body: "Six services on a pinned sideways scroll, each with a photo of the Dubai place it happens and the reply Issam would send." },
+      { name: "Pick your language", body: "His twelve languages, sized by how well he speaks them. Pick one and the message to Issam rewrites itself in it." },
+      { name: "The last message", body: "The footer is a composer. Whatever you type opens in WhatsApp, ready to send." },
+    ],
+    now: "The site is finished and handed over, ready to go live on Issam's own domain.",
   },
   {
     slug: "aria",
@@ -601,7 +631,7 @@ export const services: Service[] = [
     h1: "Design that is hard to ignore.",
     lead: "Interfaces, identities and design systems that communicate clearly and convert consistently, specified so developers can build them without guessing.",
     problem: "People decide whether to trust you in the first few seconds, long before they read a word. Design wins or loses that moment.",
-    proofProject: "issam",
+    proofProject: "interpreter",
     offers: [
       { name: "Interface design", body: "Research, wireframes, high-fidelity screens and prototypes in Figma, with specs ready to build.", tags: ["Research", "Figma", "Prototypes"] },
       { name: "Brand identity and systems", body: "Logo, colour, type and a design system that keeps every screen consistent.", tags: ["Identity", "Design system", "Guidelines"] },
@@ -643,6 +673,33 @@ export const services: Service[] = [
     ],
   },
 ];
+
+/**
+ * The homepage hero's messages: things people really ask us, in the languages we work in.
+ * Tapping one opens WhatsApp with it typed. `s` is the service slug it lights up, `g` the English gloss.
+ */
+export interface LeadMessage { l: "en" | "ar" | "fr"; name: string; s: string; t: string; g?: string }
+
+export const leadMessages: LeadMessage[] = [
+  { l: "en", name: "English", s: "ecommerce-development", t: "I sell shoes on Instagram. Can you build me a store with cash on delivery?" },
+  { l: "ar", name: "العربية", s: "web-development", t: "بدي موقع لمطعمي يشتغل منيح عالموبايل.", g: "I want a website for my restaurant that works well on phones." },
+  { l: "fr", name: "Français", s: "ui-ux-design", t: "Notre site a l'air daté. Vous pouvez le refaire ?", g: "Our site looks dated. Can you redo it?" },
+  { l: "en", name: "English", s: "ai-development", t: "Can you build a Telegram bot that alerts me when a token makes a double bottom?" },
+  { l: "ar", name: "العربية", s: "ai-development", t: "بدي حدا يرد على زبائني عالواتساب ٢٤ ساعة.", g: "I want something answering my customers on WhatsApp, 24 hours a day." },
+  { l: "en", name: "English", s: "mobile-app-development", t: "We need a booking app for our clinic, on iOS and Android." },
+  { l: "fr", name: "Français", s: "custom-software", t: "Il nous faut un tableau de bord pour suivre nos commandes.", g: "We need a dashboard to track our orders." },
+];
+
+/** What we reply on each service's panel. Short, true, and in our voice. */
+export const replies: Record<string, string> = {
+  "web-development": "Done. Designed screen by screen, fast on any phone, and the code is yours.",
+  "ecommerce-development": "Yes. Cash on delivery all over Lebanon, and orders on WhatsApp too.",
+  "mobile-app-development": "We design the flow first, then ship it to the App Store and Google Play.",
+  "custom-software": "We build it around how your team already works. Milestones, fixed price.",
+  "ai-development": "An assistant that answers, qualifies and hands off to a person. Like ARIA.",
+  "ui-ux-design": "We redesign it in Figma first. You sign it off before any code.",
+  web3: "Contracts audited before mainnet, and a wallet flow people understand.",
+};
 
 /** The four outcome cards on the homepage. Price and timeline are read from the service each card maps to. */
 export interface Outcome { id: string; title: string; body: string; service: string; included: string[]; need?: string }
@@ -809,7 +866,7 @@ const caseRoutes: RouteMeta[] = caseStudies.map((c) => {
 export const routes: RouteMeta[] = [
   { path: "/", title: "AHOS | Design and Engineering Studio in Beirut: Websites, Apps and AI", description: "AHOS is a design and engineering studio in Beirut, Lebanon. We design and build websites, online stores, mobile apps, AI assistants and custom software for businesses in Lebanon, the US, Europe and Oman. Fixed quotes, and you own the code.", priority: 1 },
   { path: "/services", title: "Services | Websites, Stores, Apps, Software and AI | AHOS", description: "Everything AHOS designs and builds in Beirut: websites, online stores, mobile apps, custom software, AI automation, interface design and Web3, each with a start-from price.", crumb: "Services", priority: 0.9 },
-  { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
+  { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, Issam Albalushi's Gulf business site, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
   ...servicesRoutes,
   ...caseRoutes,
   { path: "/pricing", title: "Pricing | Fixed Quotes, Start-From Prices | AHOS Beirut", description: "AHOS pricing: design from $200, websites from $300, stores and AI from $500, apps from $1,000, custom software from $1,500. Every project gets a fixed quote in writing.", crumb: "Pricing", priority: 0.8 },

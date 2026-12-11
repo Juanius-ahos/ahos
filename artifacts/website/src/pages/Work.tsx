@@ -1,78 +1,50 @@
-import { Defer } from "../components/Defer";
-import { useState } from "react";
 import { Link } from "wouter";
-import { Arrow } from "../components/Arrow";
-import { Close, PageHeader, Hl } from "../components/ui";
-import { CountUp } from "../components/kit";
-import { alsoBuilt, asset, projects, site } from "../site.config";
-
-/**
- * The work index: one panel per case study. On a wide screen the panel under the pointer (or the
- * keyboard focus) opens and the others fold to a thin strip; on a phone they are plain stacked cards.
- */
-function WorkAccordion() {
-  const [on, setOn] = useState(0);
-  return (
-    <ul className="wacc" role="list">
-      {projects.map((p, i) => (
-        <li key={p.id} className={`wacc-item${on === i ? " is-on" : ""}`} onMouseEnter={() => setOn(i)}>
-          <Link href={p.caseStudy} className="wacc-link" onFocus={() => setOn(i)}>
-            {p.shot ? (
-              <span className="wacc-img">
-                <img
-                  src={asset(`/work/d-${p.shot}-880.webp`)}
-                  srcSet={`${asset(`/work/d-${p.shot}-880.webp`)} 880w, ${asset(`/work/d-${p.shot}.webp`)} 1440w`}
-                  sizes="(max-width: 900px) 92vw, 62vw"
-                  width={1440}
-                  height={900}
-                  alt=""
-                  loading={i < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              </span>
-            ) : (
-              <span className="wacc-poster" aria-hidden="true">{p.name}</span>
-            )}
-            <span className="wacc-shade" aria-hidden="true" />
-            <span className="wacc-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-            <span className="wacc-vert" aria-hidden="true">{p.name}</span>
-            <span className="wacc-open">
-              <span className="wacc-name">{p.name}</span>
-              <span className="wacc-what">{p.what}, {p.where}, {p.year}</span>
-              <span className="wacc-out">{p.outcome}</span>
-              <span className="wacc-cta">Read the case study <Arrow /></span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { PageHead, Shot, TextLink, Title, WaButton } from "../components/ui";
+import { alsoBuilt, caseStudies, projects } from "../site.config";
 
 export default function Work() {
   return (
     <>
-      <PageHeader
-        crumbs={[{ name: "Home", href: "/" }, { name: "Work" }]}
-        title={<>Work you can <Hl>click</Hl>.</>}
-        lead={`Six live products, each with the story of how it was made. More than 100 delivered since ${site.founded}; these are the ones our clients are happy for us to show.`}
-        bg="glyph"
-      />
-      <section className="sec" aria-label="All case studies">
-        <div className="wrap">
-          <WorkAccordion />
-          <ul className="band" style={{ marginTop: "clamp(56px, 7vw, 96px)" }} aria-label="In numbers">
-            <li><b><CountUp text="100+" /></b><span>projects delivered</span></li>
-            <li><b><CountUp text="6" /></b><span>case studies, every one live</span></li>
-            <li><b><CountUp text="4" /></b><span>regions: Lebanon, the US, Europe and Oman</span></li>
-            <li><b><CountUp text="30" /></b><span>days of free fixes after every launch</span></li>
-          </ul>
-          <p className="more-note">Also built by us: {alsoBuilt.map((a) => <a key={a.name} className="lnk" href={a.href} target="_blank" rel="noopener noreferrer">{a.name}</a>)}.</p>
+      <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "Work" }]} title={["Work with", "*real owners"]}
+        lead="Every project here is live, or handed over and ready to be. Each has a case study: what we were asked, what we built, and where it is now.">
+        <WaButton where="work_head" />
+      </PageHead>
+      <div className="dome-wrap">
+        <section className="sec on-ink" data-dome="" aria-label="Case studies">
+          <div className="wrap work-list">
+            {projects.map((p) => {
+              const cs = caseStudies.find((c) => c.project === p.id);
+              return (
+                <article key={p.id} className="wk">
+                  <Link href={p.caseStudy} className={`wk-media${p.shot ? "" : " tile"}`} data-unmask="" tabIndex={-1} aria-hidden="true">
+                    {p.shot ? <Shot p={p} /> : <b>{p.name}</b>}
+                  </Link>
+                  <div data-rise="">
+                    <p className="wk-meta"><span>{p.what}</span><span>{p.where}</span><span>{p.year}</span></p>
+                    <h2 className="t" style={{ marginTop: 14, fontSize: "clamp(34px, 3.6vw, 56px)" }}><Link href={p.caseStudy}>{p.name}</Link></h2>
+                    <p className="body" style={{ marginTop: 16 }}>{p.outcome}</p>
+                    {cs && <p className="tags" style={{ marginTop: 18 }}>{cs.services.map((s) => <span key={s}>{s}</span>)}</p>}
+                    <div className="acts">
+                      <TextLink href={p.caseStudy}>Read the case study</TextLink>
+                      <TextLink href={p.live}>{p.liveLabel}</TextLink>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+      {alsoBuilt.length > 0 && (
+        <div className="dome-wrap">
+          <section className="sec tight on-paper" data-dome="" aria-labelledby="also-title">
+            <div className="wrap">
+              <Title id="also-title" size="s" lines={["Also built"]} />
+              <p className="tags" style={{ marginTop: 20 }}>{alsoBuilt.map((a) => <a key={a.href} href={a.href} target="_blank" rel="noopener noreferrer">{a.name} ↗</a>)}</p>
+            </div>
+          </section>
         </div>
-      </section>
-      <Defer>
-        <Close where="work" />
-      </Defer>
+      )}
     </>
   );
 }

@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { Backdrop } from "../components/backdrop/Backdrop";
-import { Crumbs, useBeirut } from "../components/ui";
-import { Arrow } from "../components/Arrow";
+import { Arrow, Crumbs, Title, WaIcon, useBeirut } from "../components/ui";
 import { services, site } from "../site.config";
 import { trackEvent } from "../lib/analytics";
 
@@ -42,28 +40,27 @@ export default function Contact() {
   }
 
   return (
-    <section className="ph fx-dark bg-host fx-host" aria-labelledby="ct-title">
-      <Backdrop kind="glyph" />
-      <div className="wrap" style={{ position: "relative" }}>
+    <section className="ph on-paper" aria-labelledby="ct-title">
+      <div className="wrap">
         <Crumbs items={[{ name: "Home", href: "/" }, { name: "Contact" }]} />
-        <div className="contact-grid">
+        <div className="split">
           <div>
-            <h1 id="ct-title" className="d d-6">Tell us what you're building.</h1>
-            <p className="lead" style={{ marginTop: 24, color: "var(--fg)" }}>
+            <Title as="h1" id="ct-title" size="l" lines={["Tell us what", "*you're building"]} />
+            <p className="lead" style={{ marginTop: 24 }} data-rise="">
               A real person replies within {site.contact.replyWithin} with a plan and a fixed quote.
               {clock && <> It is {clock.time} in Beirut{clock.atDesk ? ", and we are online." : ", so expect us first thing in the morning."}</>}
             </p>
-            <div className="contact-ways" style={{ marginTop: 40 }}>
-              <a href={site.contact.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { where: "contact" })}><span>WhatsApp, fastest</span><b>{site.contact.phone}</b></a>
+            <div className="ways" style={{ marginTop: 36 }} data-rise="">
+              <a href={site.contact.whatsappHello} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { where: "contact" })}><span>WhatsApp, fastest</span><b>{site.contact.phone}</b></a>
               <a href={`mailto:${site.contact.email}`} onClick={() => trackEvent("email_click", { where: "contact" })}><span>Email</span><b>{site.contact.email}</b></a>
-              <div><span>Studio</span><b>Beirut, Lebanon</b></div>
+              <div><span>Studio</span><b>{site.address.city}, {site.address.countryName}</b></div>
             </div>
           </div>
 
-          <div>
+          <div data-rise="">
             {status === "ok" ? (
               <div className="done" role="status">
-                <h2 className="d d-5">Got it{d.name ? `, ${d.name.split(" ")[0]}` : ""}.</h2>
+                <Title size="m" lines={[`Got it${d.name ? `, ${d.name.split(" ")[0]}` : ""}.`]} />
                 <p className="lead">We have your message and will reply within {site.contact.replyWithin}.</p>
               </div>
             ) : (
@@ -79,25 +76,21 @@ export default function Contact() {
                 <fieldset className="field">
                   <legend>What are you building?</legend>
                   <div className="choices">
-                    {TYPES.map((t) => (
-                      <label key={t} className="choice"><input type="radio" name="type" value={t} checked={d.type === t} onChange={set("type")} /><span>{t}</span></label>
-                    ))}
+                    {TYPES.map((t) => <label key={t} className="choice"><input type="radio" name="type" value={t} checked={d.type === t} onChange={set("type")} /><span>{t}</span></label>)}
                   </div>
                 </fieldset>
                 <fieldset className="field">
                   <legend>Rough budget <span className="opt">optional</span></legend>
                   <div className="choices">
-                    {BUDGETS.map((b) => (
-                      <label key={b} className="choice"><input type="radio" name="budget" value={b} checked={d.budget === b} onChange={set("budget")} /><span>{b}</span></label>
-                    ))}
+                    {BUDGETS.map((b) => <label key={b} className="choice"><input type="radio" name="budget" value={b} checked={d.budget === b} onChange={set("budget")} /><span>{b}</span></label>)}
                   </div>
                 </fieldset>
                 <div className="field"><label htmlFor="f-msg">A line or two about it <span className="opt">optional</span></label><textarea id="f-msg" rows={4} value={d.message} onChange={set("message")} /></div>
-                <div className="acts">
-                  <button type="submit" className="btn" disabled={status === "sending"}>{status === "sending" ? "Sending" : <>Send it <Arrow /></>}</button>
-                  <span className="form-note">Or book a call straight away on WhatsApp.</span>
+                <div className="acts" style={{ marginTop: 8 }}>
+                  <button type="submit" className="btn" disabled={status === "sending"} data-magnet="">{status === "sending" ? "Sending" : <>Send it <Arrow /></>}</button>
+                  <a className="lnk" href={site.contact.whatsappHello} target="_blank" rel="noopener noreferrer"><span style={{ width: 18, height: 18, display: "inline-block" }}><WaIcon /></span> Or straight to WhatsApp</a>
                 </div>
-                {status === "err" && <p className="form-err" role="alert">That did not go through. Email us at {site.contact.email} instead.</p>}
+                {status === "err" && <p className="err" role="alert">That did not go through. Email us at {site.contact.email} instead.</p>}
               </form>
             )}
           </div>

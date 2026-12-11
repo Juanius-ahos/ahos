@@ -1,54 +1,56 @@
-import { Defer } from "../components/Defer";
-import { RevealGroup } from "@/components/corsair/reveal";
 import { Link } from "wouter";
-import { Arrow } from "../components/Arrow";
-import { ServiceCard } from "../components/cards";
-import { ProcessLine } from "../components/sections";
-import { Marquee } from "../components/Marquee";
-import { Close, Head, PageHeader, Hl } from "../components/ui";
-import { pricing, services } from "../site.config";
+import { Arrow, Icon, PageHead, Title, WaButton, fromPrice } from "../components/ui";
+import { outcomes, pricing, serviceBySlug, services } from "../site.config";
 
 export default function Services() {
   return (
     <>
-      <PageHeader
-        crumbs={[{ name: "Home", href: "/" }, { name: "Services" }]}
-        title={<>Everything we design and <Hl>build</Hl>.</>}
-        lead="Seven kinds of work, one team. Pick the closest match; the 30-minute call sorts out the rest."
-        proof
-        bg="glyph"
-      >
-        <Link href="/contact" className="btn" data-magnetic>Book a 30-minute call <Arrow /></Link>
-        <Link href="/pricing" className="btn btn-ghost">See pricing</Link>
-      </PageHeader>
+      <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "Services" }]} title={["Everything we", "*design and build"]}
+        lead="Seven services, one team. Each one starts with a free 30-minute call and a fixed price in writing.">
+        <WaButton where="services_head" />
+      </PageHead>
 
-      <Defer>
-        <section className="sec" aria-labelledby="svc-title">
+      <section className="sec tight on-paper" style={{ paddingTop: 0 }} aria-label="Services">
+        <div className="wrap">
+          <ol className="rows" data-stagger="">
+            {services.map((s, i) => (
+              <li key={s.slug}>
+                <span className="no">{String(i + 1).padStart(2, "0")}</span>
+                <h3><Link href={s.href}>{s.label}</Link></h3>
+                <p>{s.blurb}</p>
+                <span className="when"><Link href={s.href}>{fromPrice(s.from)} <Arrow /></Link></span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <div className="dome-wrap">
+        <section className="sec on-ink" data-dome="" aria-labelledby="out-title">
           <div className="wrap">
-            <h2 id="svc-title" className="sr">Services</h2>
-            <RevealGroup className="sv-grid" stagger={70}>
-              {services.map((s, i) => <ServiceCard key={s.href} s={s} no={i + 1} wide={i === 0 || i === services.length - 1} />)}
-            </RevealGroup>
+            <header className="sh">
+              <div><span className="kick">Or start from what you need</span><Title id="out-title" size="l" lines={["Four", "*outcomes"]} /></div>
+              <p className="lead" data-rise="">{pricing.promise}</p>
+            </header>
+            <div className="prices" data-stagger="">
+              {outcomes.map((o) => {
+                const s = serviceBySlug(o.service)!;
+                return (
+                  <Link key={o.id} href={s.href} className="price">
+                    <span className="k" style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ width: 26, height: 26 }}><Icon name={s.slug} /></span>{s.short}</span>
+                    <b style={{ fontSize: 28 }}>{o.title}</b>
+                    <span>{o.body}</span>
+                    <ul style={{ listStyle: "none", display: "grid", gap: 6, fontFamily: "var(--mono)", fontSize: 13 }}>
+                      {o.included.map((x) => <li key={x}>+ {x}</li>)}
+                    </ul>
+                    <span className="lnk">{fromPrice(s.from)}, {s.timeline.toLowerCase()} <Arrow /></span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </section>
-      </Defer>
-
-      <Defer>
-        <Marquee items={services.map((s) => s.label)} seconds={52} />
-      </Defer>
-
-      <Defer>
-        <section className="sec alt" aria-labelledby="how-title">
-          <div className="wrap">
-            <Head id="how-title" title="Same process, every service." lead={pricing.promise} />
-            <ProcessLine />
-          </div>
-        </section>
-      </Defer>
-
-      <Defer>
-        <Close where="services" />
-      </Defer>
+      </div>
     </>
   );
 }
