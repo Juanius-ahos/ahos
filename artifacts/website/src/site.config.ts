@@ -515,7 +515,6 @@ export interface Service {
   label: string;
   short: string;
   blurb: string;
-  from: number;
   timeline: string;
   group: "web" | "software" | "ai" | "design";
   seo: { title: string; description: string; schemaName: string };
@@ -534,7 +533,6 @@ export const services: Service[] = [
     label: "Web development",
     short: "Websites",
     blurb: "Fast, search-ready websites that turn visitors into enquiries.",
-    from: 300,
     timeline: "1 to 4 weeks",
     group: "web",
     seo: {
@@ -552,7 +550,7 @@ export const services: Service[] = [
     ],
     proofProject: "issam",
     faqs: [
-      { q: "How much does a website cost?", a: "Landing pages start at $300 and multi-page company sites at about $500. You get one fixed price in writing after a free call." },
+      { q: "How much does a website cost?", a: "It depends on the number of pages, the content and what the site needs to do. After a free call you get one fixed price in writing." },
       { q: "How long until my site is live?", a: "A landing page takes about one to two weeks, a full site two to four. Most of it depends on how ready your content is, and we tell you honestly before we start." },
       { q: "Do I own it?", a: "Yes. The code, the design and the content are yours on delivery. Host it with us or take it anywhere." },
     ],
@@ -563,7 +561,6 @@ export const services: Service[] = [
     label: "Online stores",
     short: "Stores",
     blurb: "Shopify or custom stores with cash on delivery and WhatsApp ordering.",
-    from: 500,
     timeline: "2 to 6 weeks",
     group: "web",
     seo: {
@@ -582,7 +579,7 @@ export const services: Service[] = [
     ],
     proofProject: "threads",
     faqs: [
-      { q: "How much does an online store cost?", a: "Stores start at $500 for a standard build. A custom store with a larger catalogue and integrations is quoted on the call. The price is fixed in writing." },
+      { q: "How much does an online store cost?", a: "It depends on the catalogue, payments and delivery. Every store is quoted on a free call. The price is fixed in writing." },
       { q: "How long does it take to launch?", a: "Most stores go live in two to six weeks, depending on product count, integrations and whether we are migrating an existing store." },
       { q: "Can you migrate my existing store?", a: "Yes. We move products, customers and order history and map every redirect so you keep your rankings." },
     ],
@@ -593,7 +590,6 @@ export const services: Service[] = [
     label: "Mobile apps",
     short: "Apps",
     blurb: "iOS and Android apps people keep on their home screen.",
-    from: 1000,
     timeline: "6 to 12 weeks",
     group: "software",
     seo: {
@@ -610,7 +606,7 @@ export const services: Service[] = [
       { name: "Backends for mobile", body: "Auth, real-time data and notifications that make the app feel instant, built to grow with it.", tags: ["Auth", "Realtime", "Cloud"] },
     ],
     faqs: [
-      { q: "How much does a mobile app cost?", a: "Apps start at $1,000 and scale with features, platforms and backend. You get a fixed quote after a free call." },
+      { q: "How much does a mobile app cost?", a: "It scales with features, platforms and backend. You get a fixed quote in writing after a free call." },
       { q: "How long does it take?", a: "Most apps take six to twelve weeks from first drawing to store submission." },
       { q: "iOS, Android or both?", a: "Whichever fits your users and budget: native Swift and Kotlin, or one cross-platform codebase. We handle store submission too." },
     ],
@@ -621,7 +617,6 @@ export const services: Service[] = [
     label: "Custom software",
     short: "Software",
     blurb: "Dashboards, platforms and internal tools shaped around how you work.",
-    from: 1500,
     timeline: "6 to 16 weeks",
     group: "software",
     seo: {
@@ -639,7 +634,7 @@ export const services: Service[] = [
     ],
     proofProject: "tavern",
     faqs: [
-      { q: "How much does custom software cost?", a: "Custom software starts at $1,500 and scales with scope. You get a fixed price after a free call, never an open hourly bill." },
+      { q: "How much does custom software cost?", a: "It scales with scope. You get a fixed price in writing after a free call, never an open hourly bill." },
       { q: "How long does it take?", a: "Platforms usually take six to sixteen weeks. We work in milestones, so you use working software throughout." },
       { q: "Will I own the source code?", a: "Yes. All code, architecture and IP are yours on delivery." },
     ],
@@ -650,7 +645,6 @@ export const services: Service[] = [
     label: "AI and automation",
     short: "AI",
     blurb: "Assistants and WhatsApp flows that take repetitive work off your team.",
-    from: 500,
     timeline: "2 to 6 weeks",
     group: "ai",
     seo: {
@@ -668,7 +662,7 @@ export const services: Service[] = [
       { name: "Workflow automation", body: "Email triage, document extraction, lead scoring and reports, done without anyone copying and pasting.", tags: ["Extraction", "Scoring", "Reports"] },
     ],
     faqs: [
-      { q: "How much does an AI tool cost?", a: "AI tools and automations start at $500 and scale with complexity. Fixed price after a free call." },
+      { q: "How much does an AI tool cost?", a: "It scales with complexity. You get a fixed price in writing after a free call." },
       { q: "What can AI automate for my business?", a: "Anything repetitive and rules-heavy: support routing, data extraction, lead scoring, order intake and internal questions." },
       { q: "Which models do you use?", a: "Whichever fits the job and the budget. We build around outputs you can test and trust." },
     ],
@@ -679,7 +673,6 @@ export const services: Service[] = [
     label: "Interface and brand design",
     short: "Design",
     blurb: "Interfaces, identities and design systems that look like you meant it.",
-    from: 200,
     timeline: "1 to 4 weeks",
     group: "design",
     seo: {
@@ -697,7 +690,7 @@ export const services: Service[] = [
       { name: "Redesigns", body: "A UX audit and a modern redesign for a site or app that has outgrown its look. Hand it to your team or have us build it.", tags: ["UX audit", "Redesign"] },
     ],
     faqs: [
-      { q: "How much does design cost?", a: "Design work starts at $200, from a single landing page to a full identity and system. Fixed price after a free call." },
+      { q: "How much does design cost?", a: "It depends on the work, from a single landing page to a full identity and system. You get a fixed price in writing after a free call." },
       { q: "What do I get?", a: "Figma files, prototypes and production specs, plus brand assets and a design system where it applies." },
       { q: "Can you redesign my existing product?", a: "Yes. We audit it, restructure it and deliver a redesign you can hand to developers or have us build." },
     ],
@@ -708,7 +701,6 @@ export const services: Service[] = [
     label: "Web3 and blockchain",
     short: "Web3",
     blurb: "Smart contracts, dapps and launches with a Web2-quality interface.",
-    from: 2500,
     timeline: "Scoped on the call",
     group: "software",
     seo: {
@@ -726,7 +718,7 @@ export const services: Service[] = [
       { name: "Launches", body: "Minting, staking and allowlists, from zero to mint without launch-day panic.", tags: ["Minting", "Staking", "Allowlists"] },
     ],
     faqs: [
-      { q: "How much does a Web3 project cost?", a: "Web3 projects start at $2,500 and scale with scope. Fixed price after a free call." },
+      { q: "How much does a Web3 project cost?", a: "It scales with scope. You get a fixed price in writing after a free call." },
       { q: "Do you audit smart contracts?", a: "Yes. Contracts are tested and audited before any mainnet deployment." },
       { q: "Can you handle the whole launch?", a: "Yes: contracts, frontend, wallets and launch mechanics, under one roof." },
     ],
@@ -761,7 +753,7 @@ export const replies: Record<string, string> = {
   web3: "Contracts audited before mainnet, and a wallet flow people understand.",
 };
 
-/** The four outcome cards on the homepage. Price and timeline are read from the service each card maps to. */
+/** The four outcome cards. The timeline is read from the service each card maps to. */
 export interface Outcome { id: string; title: string; body: string; service: string; included: string[]; need?: string }
 
 export const outcomes: Outcome[] = [
@@ -806,7 +798,7 @@ export const pricing = {
     { name: "Care plans", body: "Updates, monitoring and a monthly block of improvements, if you want them." },
   ],
   faqs: [
-    { q: "Why start-from prices and not packages?", a: "Because no two projects are the same size. The start-from price tells you where we begin; the call tells us what you need, and the quote fixes it." },
+    { q: "Why no price list?", a: "Because no two projects are the same size. A free call tells us what you need, and the quote fixes the price in writing before any work starts." },
     { q: "What changes the price?", a: "The number of screens or pages, integrations such as payments or a CRM, content and copywriting, and how soon you need it." },
     { q: "Do you offer payment plans?", a: "Yes. We work in milestones, typically 50% up front and 50% at launch. Larger builds can split into three payments." },
     { q: "What if I need changes after launch?", a: "Every build includes 30 days of fixes. After that, a care plan or per-task work, whichever suits you." },
@@ -825,12 +817,10 @@ export const process = [
   { name: "Launch", body: "Live, fast and yours: code, designs and content. Then a 30-day warranty.", time: "Launch day" },
 ];
 
-const fromOf = (slug: string) => `$${services.find((x) => x.slug === slug)!.from.toLocaleString("en-US")}`;
-
 const qaWhat: QA = { q: "What does AHOS do?", a: "AHOS is a design and engineering studio in Beirut, Lebanon. One team designs and builds websites, online stores, mobile apps, custom software, AI assistants and Web3 products for businesses in Lebanon, the US, Europe and Oman." };
 const qaTime: QA = { q: "How long does it take to build a website or app?", a: "A landing page takes about one to two weeks, a full website two to four, and an online store two to six. A mobile app usually takes six to twelve weeks and custom software six to sixteen. You get the timeline in writing before work starts." };
 const qaOwn: QA = { q: "Do I own the code and design?", a: "Yes. On delivery you own all source code, designs and content. There is no lock-in and no licence you have to keep paying for." };
-const qaPrice: QA = { q: "How much does a website cost in Lebanon?", a: `Websites start at ${fromOf("web-development")} and online stores at ${fromOf("ecommerce-development")}. Design starts at ${fromOf("ui-ux-design")}, AI tools at ${fromOf("ai-development")}, mobile apps at ${fromOf("mobile-app-development")}, custom software at ${fromOf("custom-software")} and Web3 at ${fromOf("web3")}. Every project gets one fixed price in writing after a free 30-minute call, so there are no surprises.` };
+const qaPrice: QA = { q: "How much does a website cost in Lebanon?", a: "It depends on what you need: the pages, the features and how soon. Every project gets one fixed price in writing after a free 30-minute call, so there are no surprises." };
 const qaRemote: QA = { q: "Can you work with clients outside Lebanon?", a: "Yes. Most of our work runs remotely, with clients in Lebanon, the US, Europe and Oman. We work in English, Arabic and French." };
 const qaPay: QA = { q: "How do payments work?", a: "In milestones, usually half up front and half at launch. Larger builds split into three payments. There is no hourly billing." };
 const qaAfter: QA = { q: "What happens after launch?", a: "Every build includes a 30-day warranty. After that, care plans cover updates, monitoring and a monthly block of improvements." };
@@ -929,7 +919,7 @@ export const routes: RouteMeta[] = [
   { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, Issam Albalushi's Gulf business site, Aleph Printing & Graphics, Oman with Ahmed, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
   ...servicesRoutes,
   ...caseRoutes,
-  { path: "/pricing", title: "Pricing | Fixed Quotes, Start-From Prices | AHOS Beirut", description: "AHOS pricing: design from $200, websites from $300, stores and AI from $500, apps from $1,000, custom software from $1,500. Every project gets a fixed quote in writing.", crumb: "Pricing", priority: 0.8 },
+  { path: "/pricing", title: "How We Quote | Fixed Quotes, No Hourly Meter | AHOS Beirut", description: "How AHOS prices a project: a free 30-minute call, then one fixed quote in writing, milestone payments, full ownership and a 30-day warranty.", crumb: "How we quote", priority: 0.8 },
   { path: "/faq", title: "FAQ | Timelines, Pricing and Ownership | AHOS", description: "Straight answers about working with AHOS: timelines, fixed pricing, code ownership, support after launch and working with clients outside Lebanon.", crumb: "FAQ", priority: 0.7 },
   { path: "/contact", title: "Start a Project | Book a 30-Minute Call | AHOS", description: "Tell AHOS what you are building. A real person replies within 24 hours with a plan and a fixed quote. WhatsApp, email or a 30-minute call.", crumb: "Contact", priority: 0.8 },
   { path: "/careers", title: "Careers | Build With the AHOS Team | AHOS", description: "AHOS hires rarely and well. Developers, designers and engineers who would rather own a hard problem than be handed an easy one.", crumb: "Careers", priority: 0.5 },

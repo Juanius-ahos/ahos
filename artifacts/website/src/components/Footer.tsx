@@ -56,7 +56,7 @@ export function Footer() {
             <div className="ft-col">
               <h3>Studio</h3>
               {nav.filter((n) => !n.href.startsWith("/#")).map((n) => <Link key={n.href} href={n.href} data-roll="">{n.label}</Link>)}
-              <Link href="/pricing" data-roll="">Pricing</Link>
+              <Link href="/pricing" data-roll="">How we quote</Link>
               <Link href="/careers" data-roll="">Careers</Link>
             </div>
             <div className="ft-col">

@@ -89,7 +89,7 @@ export default function Home() {
             return (
               <article key={s.slug} className="sv" aria-labelledby={`sv-${s.slug}`}>
                 <Title as="h3" id={`sv-${s.slug}`} size="s" lines={STREET[s.slug] ?? [s.label]} />
-                <p className="meta"><b>From ${s.from.toLocaleString("en-US")}</b><span>{s.timeline}</span><span>{s.blurb}</span></p>
+                <p className="meta"><b>{s.timeline}</b><span>{s.blurb}</span></p>
                 {proof?.shot
                   ? <Link href={proof.caseStudy} className="ph" aria-label={`${proof.name} case study`}><img src={asset(`/work/d-${proof.shot}-880.webp`)} width={880} height={550} alt="" loading="lazy" decoding="async" /><span className="place">{proof.name}<br /><small>{proof.where}</small></span></Link>
                   : <div className="ph tile" aria-hidden="true"><Icon name={s.slug} /></div>}
@@ -154,7 +154,7 @@ export default function Home() {
         <section className="sec on-orange" data-dome="" id="how" aria-labelledby="how-title">
           <div className="wrap">
             <header className="sh">
-              <div><span className="kick">How we work</span><Title id="how-title" size="l" lines={["Five steps.", "*One price"]} /></div>
+              <div><span className="kick">How we work</span><Title id="how-title" size="l" lines={["Five steps.", "*One quote"]} /></div>
               <p className="lead" data-rise="">{pricing.promise}</p>
             </header>
             <ol className="rows" data-stagger="">
@@ -167,16 +167,6 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <div className="prices" style={{ marginTop: 56 }} data-stagger="">
-              {services.map((s) => (
-                <Link key={s.slug} href={s.href} className="price">
-                  <span className="k">{s.label}</span>
-                  <b>${s.from.toLocaleString("en-US")}+</b>
-                  <span>{s.blurb}</span>
-                  <span className="lnk">{s.timeline} <Arrow /></span>
-                </Link>
-              ))}
-            </div>
           </div>
         </section>
       </div>

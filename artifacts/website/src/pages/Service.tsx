@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Arrow, Msg, PageHead, Qa, Reply, Shot, TextLink, Title, WaButton, fromPrice, messageFor } from "../components/ui";
+import { Arrow, Msg, PageHead, Qa, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
 import { caseStudies, process, projectById, replies, services, type Service } from "../site.config";
 
 export default function ServicePage({ s }: { s: Service }) {
@@ -19,7 +19,7 @@ export default function ServicePage({ s }: { s: Service }) {
         aside={m ? <div style={{ display: "grid", gap: 14, maxWidth: 420, justifySelf: "end", width: "100%" }} data-rise=""><Msg m={m} where={`service_${s.slug}`} live /><Reply text={replies[s.slug]} /></div> : undefined}
       >
         <WaButton where={`service_${s.slug}`} text={`Hi AHOS, I'd like to talk about ${s.label.toLowerCase()}.`} />
-        <span className="small"><b style={{ color: "var(--fg)" }}>{fromPrice(s.from)}</b>, {s.timeline.toLowerCase()}</span>
+        <span className="small"><b style={{ color: "var(--fg)" }}>{s.timeline}</b></span>
       </PageHead>
 
       <div className="dome-wrap">
