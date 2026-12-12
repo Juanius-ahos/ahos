@@ -174,6 +174,20 @@ export const projects: Project[] = [
     flagship: true,
   },
   {
+    id: "ahmed",
+    name: "Oman with Ahmed",
+    what: "Tours and stays site",
+    where: "Al Hamra, Oman",
+    year: "2026",
+    outcome: "A local guide in Al Hamra now shows his mountain trails, his trips around Oman and his two places to stay on one site, in English and Arabic, with every booking a WhatsApp message.",
+    // the site's HTTPS certificate is not issued yet; switch to https:// once it is
+    live: "http://omanwithahmed.com",
+    liveLabel: "omanwithahmed.com",
+    caseStudy: "/work/oman-with-ahmed",
+    shot: "ahmed",
+    flagship: true,
+  },
+  {
     id: "aria",
     name: "ARIA",
     what: "AI assistant",
@@ -343,6 +357,23 @@ export const caseStudies: CaseStudy[] = [
       { name: "Three languages, and WhatsApp", body: "English, French and Arabic, a shop for Aleph's own printed products, and WhatsApp on every page." },
     ],
     now: "The site is live at aleph.com.lb.",
+  },
+  {
+    slug: "oman-with-ahmed",
+    project: "ahmed",
+    title: "Wake in the village, walk the rim, book it on WhatsApp.",
+    lead: "Ahmed is a local guide in Al Hamra, under Jebel Shams. We built Oman with Ahmed: one site for his hikes and village walks, his private trips around Oman, and the hut and heritage guesthouse where his guests stay.",
+    services: ["Art direction", "Interface design", "Web development", "Bilingual SEO"],
+    facts: [["2", "languages: English and Arabic, right-to-left"], ["2", "places to stay, each with its own booking"], ["3", "days in the first-visit itinerary"]],
+    brief:
+      "Ahmed's guests find him on Instagram, Airbnb and Booking.com. They needed one place that shows the mountain, explains the trails and the stays, and lets them ask for dates and prices without signing up for anything.",
+    built: [
+      { name: "The village, first", body: "The first screen is Misfat from above, with the three lines that sum up a stay: wake in the village, follow the falaj, walk the rim." },
+      { name: "Trails and trips", body: "Eight ways up the mountain, from Jebel Shams to village walks, and private trips around Oman for small groups, each one a WhatsApp message away." },
+      { name: "Two places to stay", body: "Almuzon Hut and Bait Baityn, with prices per night, a map and their own booking form that sends on WhatsApp." },
+      { name: "A guide to Al Hamra", body: "Places worth the drive with distances and tips, a three-day itinerary, guest reviews and answers to the questions guests always ask." },
+    ],
+    now: "The site is live at omanwithahmed.com.",
   },
   {
     slug: "aria",
@@ -895,7 +926,7 @@ const caseRoutes: RouteMeta[] = caseStudies.map((c) => {
 export const routes: RouteMeta[] = [
   { path: "/", title: "AHOS | Design and Engineering Studio in Beirut: Websites, Apps and AI", description: "AHOS is a design and engineering studio in Beirut, Lebanon. We design and build websites, online stores, mobile apps, AI assistants and custom software for businesses in Lebanon, the US, Europe and Oman. Fixed quotes, and you own the code.", priority: 1 },
   { path: "/services", title: "Services | Websites, Stores, Apps, Software and AI | AHOS", description: "Everything AHOS designs and builds in Beirut: websites, online stores, mobile apps, custom software, AI automation, interface design and Web3, each with a start-from price.", crumb: "Services", priority: 0.9 },
-  { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, Issam Albalushi's Gulf business site, Aleph Printing & Graphics, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
+  { path: "/work", title: "Case Studies | Websites, Stores, Apps and AI by AHOS", description: "Case studies from AHOS, a design and engineering studio in Beirut: Oman with Issam, Threads Activewear, Issam Albalushi's Gulf business site, Aleph Printing & Graphics, Oman with Ahmed, ARIA, The Tavern, SpeeAligner and Jul's Auto Repair. What we were asked, what we built and where it is now.", crumb: "Work", priority: 0.9 },
   ...servicesRoutes,
   ...caseRoutes,
   { path: "/pricing", title: "Pricing | Fixed Quotes, Start-From Prices | AHOS Beirut", description: "AHOS pricing: design from $200, websites from $300, stores and AI from $500, apps from $1,000, custom software from $1,500. Every project gets a fixed quote in writing.", crumb: "Pricing", priority: 0.8 },
