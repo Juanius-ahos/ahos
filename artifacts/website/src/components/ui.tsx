@@ -185,4 +185,3 @@ export function useBeirut() {
   return s;
 }
 
-export const fromPrice = (n: number) => `From $${n.toLocaleString("en-US")}`;

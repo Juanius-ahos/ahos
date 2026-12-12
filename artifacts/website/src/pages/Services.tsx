@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Arrow, Icon, PageHead, Title, WaButton, fromPrice } from "../components/ui";
+import { Arrow, Icon, PageHead, Title, WaButton } from "../components/ui";
 import { outcomes, pricing, serviceBySlug, services } from "../site.config";
 
 export default function Services() {
@@ -18,7 +18,7 @@ export default function Services() {
                 <span className="no">{String(i + 1).padStart(2, "0")}</span>
                 <h3><Link href={s.href}>{s.label}</Link></h3>
                 <p>{s.blurb}</p>
-                <span className="when"><Link href={s.href}>{fromPrice(s.from)} <Arrow /></Link></span>
+                <span className="when"><Link href={s.href}>{s.timeline} <Arrow /></Link></span>
               </li>
             ))}
           </ol>
@@ -43,7 +43,7 @@ export default function Services() {
                     <ul style={{ listStyle: "none", display: "grid", gap: 6, fontFamily: "var(--mono)", fontSize: 13 }}>
                       {o.included.map((x) => <li key={x}>+ {x}</li>)}
                     </ul>
-                    <span className="lnk">{fromPrice(s.from)}, {s.timeline.toLowerCase()} <Arrow /></span>
+                    <span className="lnk">{s.timeline} <Arrow /></span>
                   </Link>
                 );
               })}

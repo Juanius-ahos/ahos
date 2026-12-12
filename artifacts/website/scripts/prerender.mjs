@@ -46,7 +46,7 @@ const organization = {
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Services",
-    itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.seo.schemaName, url: abs(s.href) }, priceSpecification: { "@type": "PriceSpecification", minPrice: s.from, priceCurrency: "USD" } })),
+    itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.seo.schemaName, url: abs(s.href) } })),
   },
 };
 const website = { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.siteName, inLanguage: site.lang, publisher: { "@id": ORG_ID } };
@@ -66,7 +66,7 @@ function pageLd(r) {
   if (r.path !== "/") out.push(crumbsLd(r));
   const svc = services.find((s) => s.href === r.path);
   if (svc) {
-    out.push({ "@context": "https://schema.org", "@type": "Service", name: svc.seo.schemaName, description: svc.seo.description, url: abs(svc.href), provider: { "@id": ORG_ID }, areaServed: organization.areaServed, offers: { "@type": "Offer", priceSpecification: { "@type": "PriceSpecification", minPrice: svc.from, priceCurrency: "USD" } } });
+    out.push({ "@context": "https://schema.org", "@type": "Service", name: svc.seo.schemaName, description: svc.seo.description, url: abs(svc.href), provider: { "@id": ORG_ID }, areaServed: organization.areaServed });
     out.push(faqLd(svc.faqs));
   }
   const cs = caseStudies.find((c) => `/work/${c.slug}` === r.path);
@@ -151,7 +151,7 @@ writeFileSync(join(DIST, "llms.txt"), [
   `Every project gets a fixed quote in writing after a free 30-minute call. Clients own all code, designs and content. ${site.warranty}.`,
   "",
   "## Services and starting prices",
-  ...services.map((s) => `- [${s.label}](${abs(s.href)}): ${s.blurb} From ${money(s.from)}, ${s.timeline.toLowerCase()}.`),
+  ...services.map((s) => `- [${s.label}](${abs(s.href)}): ${s.blurb} ${s.timeline}.`),
   "",
   "## Case studies",
   ...caseStudies.map((c) => { const p = projects.find((x) => x.id === c.project); return `- [${p.name}](${abs(`/work/${c.slug}`)}) (${p.what}, ${p.where}, ${p.year}): ${p.outcome} Live: ${p.live.startsWith("http") ? p.live : abs(p.live)}`; }),

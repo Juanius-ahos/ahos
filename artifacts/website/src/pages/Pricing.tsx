@@ -1,26 +1,12 @@
-import { Link } from "wouter";
-import { Arrow, PageHead, Qa, Title, WaButton } from "../components/ui";
-import { pricing, services } from "../site.config";
+import { PageHead, Qa, Title, WaButton } from "../components/ui";
+import { pricing } from "../site.config";
 
 export default function Pricing() {
   return (
     <>
-      <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "Pricing" }]} title={["Fixed quotes.", "*No meter"]} lead={pricing.promise}>
+      <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "How we quote" }]} title={["Fixed quotes.", "*No meter"]} lead={pricing.promise}>
         <WaButton where="pricing_head" text="Hi AHOS, I'd like a quote." >Ask for a quote on WhatsApp</WaButton>
       </PageHead>
-
-      <section className="sec tight on-paper" style={{ paddingTop: 0 }} aria-label="Start-from prices">
-        <div className="wrap prices" data-stagger="">
-          {services.map((s) => (
-            <Link key={s.slug} href={s.href} className="price">
-              <span className="k">{s.label}</span>
-              <b>${s.from.toLocaleString("en-US")}+</b>
-              <span>{s.blurb}</span>
-              <span className="lnk">{s.timeline} <Arrow /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <div className="dome-wrap">
         <section className="sec on-ink" data-dome="" aria-labelledby="inc-title">
@@ -38,7 +24,7 @@ export default function Pricing() {
       <div className="dome-wrap">
         <section className="sec on-paper" data-dome="" aria-labelledby="pq-title">
           <div className="wrap qa-grid">
-            <header><Title id="pq-title" size="m" lines={["About", "*the price"]} /></header>
+            <header><Title id="pq-title" size="m" lines={["About", "*the quote"]} /></header>
             <Qa items={pricing.faqs} openFirst />
           </div>
         </section>

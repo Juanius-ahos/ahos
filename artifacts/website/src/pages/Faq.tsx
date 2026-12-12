@@ -5,7 +5,7 @@ export default function FAQ() {
   return (
     <>
       <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "FAQ" }]} title={["Straight", "*answers"]}
-        lead="Timelines, prices, ownership and what happens after launch. If yours is not here, ask us on WhatsApp.">
+        lead="Timelines, quotes, ownership and what happens after launch. If yours is not here, ask us on WhatsApp.">
         <WaButton where="faq_head" text="Hi AHOS, I have a question." >Ask us on WhatsApp</WaButton>
       </PageHead>
       {faqCategories.map((c, i) => (
