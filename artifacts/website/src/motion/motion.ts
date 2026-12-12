@@ -157,19 +157,23 @@ function titles(first: boolean) {
 
 /* ---------- domes: each section rises over the one before and flattens as it lands ---------- */
 
-const dome = (r: number) => `inset(0px round 50% 50% 0% 0% / ${Math.round(r)}px ${Math.round(r)}px 0px 0px)`;
 function domes() {
   $$("[data-dome]").forEach((el) => {
     const wrap = el.parentElement as HTMLElement;
     // behind the curve, the colour of whatever section sits above
-    const all = $$("section, footer");
+    const all = $$("main section, footer").filter((s) => !s.closest("[data-dome]") || s === el);
     const above = all[all.indexOf(el) - 1];
     if (wrap?.matches(".dome-wrap") && above) wrap.style.background = getComputedStyle(above).backgroundColor;
     const isFoot = el.matches("footer");
-    gsap.fromTo(el, { clipPath: () => dome(innerHeight * 0.3) }, {
-      clipPath: dome(0), ease: "power2.in",
-      scrollTrigger: { trigger: el, start: "top bottom", end: isFoot && el.offsetHeight < innerHeight ? "bottom bottom" : "top top", scrub: true, invalidateOnRefresh: true },
-    });
+    const scrollTrigger = { trigger: el, start: "top bottom", end: isFoot && el.offsetHeight < innerHeight ? "bottom bottom" : "top top", scrub: true, invalidateOnRefresh: true };
+    // the section rises as a dome with a lit rim (CSS reads --r and --rim), and flattens as it lands
+    gsap.fromTo(el, { "--r": () => `${Math.round(innerHeight * 0.32)}px`, "--rim": 1 }, { "--r": "0px", "--rim": 0, ease: "power2.in", scrollTrigger });
+    // the section it covers sinks back into the dark
+    if (above) {
+      const sink = above.matches("[data-street]") ? { filter: "brightness(0.45)" } : { scale: 0.94, yPercent: 4, filter: "brightness(0.45)" };
+      gsap.fromTo(above, { scale: 1, yPercent: 0, filter: "brightness(1)", transformOrigin: "50% 100%" }, { ...sink, ease: "none", immediateRender: false,
+        scrollTrigger: { trigger: el, start: "top bottom", end: "top 15%", scrub: true, invalidateOnRefresh: true } });
+    }
   });
 }
 
@@ -188,6 +192,7 @@ function navTheme() {
     nav.classList.toggle("solid", scrollY > 8);
   };
   let out = false;
+  gsap.set(nav, { yPercent: 0 });
   const go = (o: boolean) => {
     if (o === out || $(".sheet")) return;
     out = o;
@@ -523,9 +528,10 @@ function bind(first: boolean) {
   if (reduce()) { document.documentElement.classList.remove("js-intro"); return; }
   ctx = gsap.context(() => {
     hero(first);
+    // the pinned street first: every trigger below it must be measured with its scroll length in place
+    street();
     titles(first);
     domes();
-    street();
     piles();
     work();
     navTheme();
@@ -534,7 +540,25 @@ function bind(first: boolean) {
   requestAnimationFrame(() => ScrollTrigger.refresh());
 }
 
+/**
+ * Tears the motion down: timers, tweens, pins and split headlines go back to the HTML React rendered.
+ * The app calls it synchronously just before React removes a page, so a pinned section is never
+ * left inside a pin spacer that React does not know about.
+ */
+export function killMotion() {
+  timers.splice(0).forEach((t) => t.kill());
+  look = null;
+  ctx?.revert();
+  ctx = null;
+  const nav = $("[data-nav]");
+  if (nav) gsap.set(nav, { yPercent: 0 });
+}
+
 export function startMotion() {
+  // the site puts the scroll where it belongs on every page change; the browser restoring an old
+  // position after the page was measured is what left the services street stuck off screen
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  (window as Window & { __ahosKillMotion?: () => void }).__ahosKillMotion = killMotion;
   startLenis();
   footer();
   bind(true);
@@ -545,14 +569,14 @@ export function startMotion() {
 
 /** Called after each client-side route change, once React has committed the new page. */
 export function rebindMotion() {
-  timers.splice(0).forEach((t) => t.kill());
-  look = null;
-  ctx?.revert();
-  ctx = null;
+  killMotion();
   if (!location.hash) lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0);
   requestAnimationFrame(() => {
     bind(false);
     footer();
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) lenis ? lenis.scrollTo(t, { offset: -84, immediate: true }) : t.scrollIntoView(); }
+    else lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0);
+    // the new page rises in for 0.6 s: measure the pins again once it has settled
+    timers.push(gsap.delayedCall(0.7, () => ScrollTrigger.refresh()));
   });
 }

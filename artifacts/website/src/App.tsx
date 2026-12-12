@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Route, Router, Switch, useLocation } from "wouter";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
@@ -55,7 +55,16 @@ function RouteFade({ children }: { children: ReactNode }) {
   const first = useRef(true);
   const fade = !first.current;
   useEffect(() => { first.current = false; }, [loc]);
-  return <div key={loc} className={fade ? "route-in" : undefined}>{children}</div>;
+  return <div key={loc} className={fade ? "route-in" : undefined}><Unbind />{children}</div>;
+}
+
+/**
+ * Lives inside each page. When the page is removed, React runs this cleanup before it takes the page's
+ * nodes out of the document, so the motion layer can unpin and unsplit them first.
+ */
+function Unbind() {
+  useLayoutEffect(() => () => { (window as Window & { __ahosKillMotion?: () => void }).__ahosKillMotion?.(); }, []);
+  return null;
 }
 
 function Routes() {
