@@ -1,11 +1,11 @@
 import { Link } from "wouter";
 import { FxLayer } from "../components/fx/FxLayer";
+import { SiteBuild } from "../components/SiteBuild";
 import { Arrow, Chip, Icon, Msg, Qa, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
 import { asset, caseStudies, homeFaq, leadMessages, pricing, process, projectById, projects, replies, services, site } from "../site.config";
 
 /** The word at the end of the headline. Each one is a kind of business we have built for. */
 const WORDS = ["Shop", "Clinic", "Garage", "Restaurant", "Startup", "Store", "Brand"];
-const HERO_SHOTS = ["threads", "interpreter", "issam"];
 /** Each service's name on the street, in two lines: the second one gets the highlight. */
 const STREET: Record<string, string[]> = {
   "web-development": ["Websites", "*that sell"],
@@ -43,17 +43,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-side">
-            <div className="screens" aria-hidden="true">
-              {HERO_SHOTS.map((s) => (
-                <figure key={s} data-shot={s}>
-                  <picture>
-                    {/* an upright phone shows one tall picture, the Issam site as a phone sees it */}
-                    {s === "issam" && <source media="(orientation: portrait) and (max-width: 700px)" srcSet={asset("/work/m-issam.webp")} width={390} height={844} />}
-                    <img src={asset(`/work/h-${s}-640.webp`)} width={640} height={400} alt="" decoding="async" />
-                  </picture>
-                </figure>
-              ))}
-            </div>
+            <SiteBuild />
             <div className="inbox" data-inbox="" data-intro="" aria-label="Example messages. Tap one to send it to us on WhatsApp">
               {leadMessages.map((m, i) => <Msg key={i} m={m} where="hero_inbox" live={i === 2} />)}
             </div>
