@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { FxLayer } from "./fx/FxLayer";
 import { Link } from "wouter";
 import { asset, leadMessages, services, site, type LeadMessage, type Project, type QA } from "../site.config";
 import { trackEvent } from "../lib/analytics";
@@ -124,7 +125,8 @@ export function Crumbs({ items }: { items: { name: string; href?: string }[] }) 
 
 export function PageHead({ crumbs, title, lead, aside, children, tone = "on-paper" }: { crumbs: { name: string; href?: string }[]; title: string[]; lead?: ReactNode; aside?: ReactNode; children?: ReactNode; tone?: string }) {
   return (
-    <section className={`ph ${tone}`}>
+    <section className={`ph ${tone} fx-host`}>
+      <FxLayer kind="glyph" />
       <div className="wrap">
         <Crumbs items={crumbs} />
         <div className={`ph-grid${aside ? "" : " solo"}`}>
