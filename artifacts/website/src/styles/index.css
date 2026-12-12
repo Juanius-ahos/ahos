@@ -238,6 +238,7 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 .street-outro { flex: none; width: min(760px, 86vw); padding-top: clamp(160px, 24vh, 250px); padding-right: var(--pad); }
 .street-head { position: absolute; z-index: 5; left: var(--pad); right: var(--pad); top: calc(var(--nav-h) + 18px); display: flex; justify-content: space-between; align-items: center; gap: 20px; pointer-events: none; }
 .street-head > * { pointer-events: auto; }
+.street-kick { display: none; }
 .street-no { font-family: var(--display); font-size: 15px; letter-spacing: .08em; }
 .street-no span { opacity: .45; }
 .street.pinned { height: 100svh; }
@@ -438,4 +439,78 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 @keyframes route-in { from { opacity: 0; transform: translateY(18px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- the wire: a message runs a line to the service it needs, a spark riding its head ---------- */
+.wires { position: absolute; z-index: 7; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wires path { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(var(--glow), .8)); visibility: hidden; }
+.spark { position: absolute; z-index: 8; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); pointer-events: none; visibility: hidden;
+  box-shadow: 0 0 0 3px var(--orange), 0 0 18px 4px rgba(var(--glow), .7); }
+.card .gloss { display: block; }
+/* a line that decodes without resizing its card: the finished text holds the size, the scramble runs over it */
+.st { display: block; position: relative; }
+.st-hold { visibility: hidden; }
+.st-run { position: absolute; inset: 0; overflow: hidden; }
+.nav { will-change: transform; }
+
+/* ---------- a pile of photos, fanned; tap one to bring it to the front ---------- */
+.pile { position: relative; width: min(340px, 100%); aspect-ratio: 340 / 400; margin: 0 auto; }
+.pile figure { position: absolute; left: 12%; top: 6%; width: 76%; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; cursor: pointer;
+  background: var(--card-dim); border: 6px solid var(--paper); box-shadow: var(--shadow); }
+.pile img, .founder .pile figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.founder:has(.pile) { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+@media (max-width: 800px) { .founder:has(.pile) { grid-template-columns: 1fr; } .pile { width: min(300px, 80vw); } }
+
+/* ---------- phones and tablets held upright: the first screen is one screen ---------- */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .hero { min-height: 0; height: 100svh; padding: calc(var(--nav-h) + 12px) 0 14px; }
+  .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; }
+  .hero-side { width: 100%; }
+  .hero h1 { font-size: clamp(32px, 9.4vw, 72px); }
+  .hero .lead, .hero .hint, .proof { display: none; }
+  .hero .acts { margin-top: 14px; }
+  .hero-side { flex: 1; height: auto; min-height: 240px; margin-top: 0; }
+  .screens { width: 100%; height: 58%; }
+  .inbox { right: 0; gap: 10px; }
+  .inbox .msg { width: min(320px, 88%); }
+  .inbox .msg[data-odd="1"] { margin-left: 14px; }
+  .inbox .card { padding: 11px 13px 12px; }
+  .inbox .card .p { font-size: clamp(14px, 4vw, 18px); }
+  .inbox .card .svc { display: none; }
+  .hero-foot { margin-top: 12px; }
+  .hero-foot .kick { margin-bottom: 8px; }
+  .hero-foot .chips { gap: 6px; }
+  .hero-foot .chip { height: 30px; padding: 0 10px; font-size: 12px; }
+}
+
+/* ---------- upright with a finger: the services street is a row the thumb swipes, one service per swipe ---------- */
+@media (orientation: portrait) and (max-width: 1100px) and (pointer: coarse) {
+  .street { padding: calc(var(--nav-h) + 18px) 0 48px; }
+  .street-head { position: relative; top: auto; left: auto; right: auto; padding: 0 var(--pad) 18px; flex-wrap: wrap; display: flex; }
+  .street-kick { display: block; flex: 1 1 auto; margin: 0; }
+  .street-head .chips { flex: 0 0 100%; display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .street-head .chips::-webkit-scrollbar { display: none; }
+  .street-head .chip { flex: none; height: 30px; font-size: 12px; }
+  .street-intro, .street-outro { display: none; }
+  .street-track { flex-direction: row; width: 100%; max-width: none; gap: 14px; padding: 6px 0 40px; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .street-track::-webkit-scrollbar { display: none; }
+  /* the side margins are spacers: a scroller's own end padding is not reliably scrollable in Safari */
+  .street-track::before, .street-track::after { content: ""; flex: none; width: max(0px, calc((100vw - min(86vw, 440px)) / 2 - 14px)); }
+  .sv { width: min(86vw, 440px); max-width: none; padding-top: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+  .sv h3 { font-size: clamp(30px, 8.6vw, 46px); }
+  .sv .meta span:last-child { display: none; }
+  .sv .ph { height: clamp(200px, 30svh, 320px); }
+  .sv .talk { margin: -44px -6px 0; }
+  .sv .card .p { font-size: 16px; }
+  .sv .reply p { font-size: 15px; }
+}
+
+/* ---------- narrow phones: highlights may wrap, the pile stays on screen, footer links keep whole words ---------- */
+@media (max-width: 600px) {
+  .t .hl { white-space: normal; }
+  .founder:has(.pile) { overflow-x: clip; overflow-y: visible; }
+  .ft-col:first-child { grid-column: 1 / -1; }
+  .ft-col a { font-size: 16px; overflow-wrap: normal; word-break: normal; }
+  .ft-col a .lbl { font-family: var(--mono); font-size: 15px; text-transform: none; }
 }

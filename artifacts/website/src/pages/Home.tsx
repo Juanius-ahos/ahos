@@ -51,6 +51,8 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <svg className="wires" aria-hidden="true"><path data-wire="" d="M0,0" /></svg>
+        <i className="spark" data-spark="" aria-hidden="true" />
         <div className="wrap hero-foot">
           <div>
             <span className="kick">What we build</span>
@@ -65,8 +67,9 @@ export default function Home() {
       </section>
 
       {/* ---------- 2. the services street: each service, the message that starts it and our reply ---------- */}
-      <section className="street on-stone" data-street="" id="services" aria-labelledby="street-title">
+      <section className="street on-stone" data-street="" data-own-title="" id="services" aria-labelledby="street-title">
         <div className="street-head">
+          <span className="kick street-kick">What we build</span>
           <b className="street-no"><i data-street-no="" style={{ fontStyle: "normal" }}>01</i> <span>/ {String(services.length).padStart(2, "0")}</span></b>
           <div className="chips" role="group" aria-label="Jump to a service">
             {services.map((s, k) => <Chip key={s.slug} s={s.slug} label={s.short} button k={k} />)}

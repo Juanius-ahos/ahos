@@ -5,15 +5,8 @@ import { WaIcon, useBeirut } from "./ui";
 import { nav, services, site } from "../site.config";
 import { trackEvent } from "../lib/analytics";
 
-/** The three languages we work in. The headline word cycles through them (motion layer). */
-export const FOOT_LANGS = [
-  { l: "en", word: "English", hello: "Hi AHOS, " },
-  { l: "ar", word: "العربية", hello: "مرحبا AHOS، " },
-  { l: "fr", word: "Français", hello: "Bonjour AHOS, " },
-];
-
 /**
- * The last message. Every page ends here: write to us in your language, and what you type
+ * The last message. Every page ends here: write to us, and what you type
  * opens in WhatsApp, ready to send. It rises as a dome over the section above it.
  */
 export function Footer() {
@@ -34,8 +27,8 @@ export function Footer() {
         <div className="wrap">
           <span className="kick">Contact</span>
           <h2 id="ft-title" className="t" data-split="">
-            <span className="ln">Write to us in</span>
-            <span className="ln"><span className="hl word" data-hl="" data-foot-word=""><i lang="en">English</i></span></span>
+            <span className="ln">Tell us what</span>
+            <span className="ln"><span className="hl" data-hl="">you need</span></span>
           </h2>
           <p className="lead">
             Type it here and it opens in WhatsApp, ready to send. A real person replies within {site.contact.replyWithin}.

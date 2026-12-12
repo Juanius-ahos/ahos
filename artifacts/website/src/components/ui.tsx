@@ -90,9 +90,9 @@ export function Msg({ m, where, live }: { m: LeadMessage; where: string; live?: 
   return (
     <a className={`msg${live ? " live" : ""}`} href={waText(m.t)} target="_blank" rel="noopener noreferrer" data-s={m.s} onClick={() => trackEvent("whatsapp_click", { where, message: m.s })}>
       <span className="card">
-        <span className="top"><span className="tag"><em lang={m.l}>{m.name}</em><span className="svc">{serviceShort(m.s)}</span></span><span className="time">now</span></span>
-        <span className="p" lang={m.l} dir="auto">{m.t}</span>
-        {m.g && <span className="gloss" style={{ display: "block" }}>→ {m.g}</span>}
+        <span className="top"><span className="tag"><em>{m.who}</em><span className="svc">{serviceShort(m.s)}</span></span><span className="time">now</span></span>
+        <span className="p">{m.t}</span>
+        <span className="gloss" data-g={`→ ${m.g}`}>→ {m.g}</span>
         <span className="send">Tap to send ↗</span>
       </span>
     </a>

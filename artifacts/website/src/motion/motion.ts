@@ -11,9 +11,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { CustomEase } from "gsap/CustomEase";
+import { Flip } from "gsap/Flip";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import Lenis from "lenis";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase, Flip, MotionPathPlugin, DrawSVGPlugin);
 
 // "land" settles fast and long, "swap" commits in the middle, "pop" overshoots once.
 CustomEase.create("land", "M0,0 C0.12,0.86 0.22,1 1,1");
@@ -30,7 +33,34 @@ let ctx: gsap.Context | null = null;
 const timers: gsap.core.Tween[] = [];
 
 const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const ARABIC = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+/** letters a text can scramble through: its own, without spaces or punctuation */
+const lettersOf = (t: string) => t.replace(/[\s.,!?;:'"()→]/g, "") || "abcdefghijklmnopqrstuvwxyz";
+/** phones and upright tablets get the stacked layout; the CSS uses the same query */
+const NARROW_Q = "(max-width: 1023px), (orientation: portrait) and (max-width: 1100px)";
+const narrow = () => matchMedia(NARROW_Q).matches;
+/** with a finger on an upright screen, the services street is a row the thumb swipes */
+const SWIPE_Q = "(orientation: portrait) and (max-width: 1100px) and (pointer: coarse)";
+/** wide screens pin the street and slide it on a wheel; anything else narrow stacks it */
+const WIDE_Q = "(min-width: 1101px), (min-width: 1024px) and (orientation: landscape)";
+const STACK_Q = "(max-width: 1023px) and (orientation: landscape), (max-width: 1023px) and (pointer: fine)";
+
+/**
+ * A line that decodes in place without resizing its card: the finished text holds the size, unseen,
+ * and the scramble runs over it in a box of the same size. Returns the element to scramble.
+ */
+function steady(el: HTMLElement, text: string) {
+  let run = $(".st-run", el);
+  if (!run) {
+    el.innerHTML = '<span class="st"><span class="st-hold" aria-hidden="true"></span><span class="st-run"></span></span>';
+    run = $(".st-run", el)!;
+  }
+  $(".st-hold", el)!.textContent = text;
+  run.textContent = text;
+  return run;
+}
+/** the grey line under a message decodes out of the message's own letters */
+const decode = (text: string, from: string, duration = 1.1) =>
+  ({ duration, ease: "none", scrambleText: { text, chars: lettersOf(from), speed: 0.6, revealDelay: 0.25 } });
 
 /* ---------- smooth scroll ---------- */
 
@@ -54,7 +84,7 @@ function rolls() {
     const text = host.textContent ?? "";
     host.innerHTML = `<span class="roll"><span class="rt">${text}</span><span class="rt b" aria-hidden="true">${text}</span></span>`;
     const ar = /[؀-ۿ]/.test(text);
-    const pieces = $$(".rt", host).map((t) => { const s = SplitText.create(t, { type: ar ? "words" : "chars" }); return s.chars.length ? s.chars : s.words; });
+    const pieces = $$(".rt", host).map((t) => { const s = SplitText.create(t, { type: ar ? "words" : "words, chars" }); return s.chars.length ? s.chars : s.words; });
     const tl = gsap.timeline({ paused: true })
       .to(pieces[0], { yPercent: -100, duration: 0.45, ease: "swap", stagger: 0.014 }, 0)
       .to(pieces[1], { yPercent: -100, duration: 0.45, ease: "swap", stagger: 0.014 }, 0);
@@ -90,15 +120,31 @@ let look: ((x: number, y: number) => void) | null = null;
 
 /* ---------- headlines ---------- */
 
+/** a headline arrives by character; its highlight wipes in and decodes */
+function titleTl(h: HTMLElement, tl = gsap.timeline({ paused: true, defaults: { ease: "land" } }), at = 0) {
+  const lines = $$(":scope > .ln", h);
+  const plain = lines.filter((l) => !$("[data-hl]", l));
+  if (plain.length) {
+    const split = SplitText.create(plain, { type: "lines, chars", mask: "lines" });
+    tl.fromTo(split.chars, { yPercent: 115, rotation: 6 }, { yPercent: 0, rotation: 0, duration: 0.8, stagger: 0.018 }, at);
+  }
+  $$("[data-hl]", h).forEach((hl, k) => {
+    const t = at + 0.1 + k * 0.08;
+    const word = $("i", hl) || hl, text = word.textContent ?? "";
+    const ln = hl.closest(".ln") as HTMLElement | null;
+    // a line that holds a highlight and other words (the hero's last line) rises as one
+    if (ln && (ln.textContent ?? "").trim() !== text.trim()) tl.from(ln, { yPercent: 60, autoAlpha: 0, duration: 0.8 }, at);
+    tl.fromTo(hl, { clipPath: "inset(0% 100% 0% 0% round .1em)", rotation: -6 }, { clipPath: "inset(0% 0% 0% 0% round .1em)", rotation: -2, duration: 0.6, ease: "swap" }, t);
+    if (!hl.hasAttribute("data-hero-word")) tl.fromTo(word, { scrambleText: { text: " " } }, { duration: 0.8, ease: "none", scrambleText: { text, chars: LATIN, speed: 0.5, revealDelay: 0.15 } }, t + 0.04);
+  });
+  return tl;
+}
+
 function titles(first: boolean) {
   $$("[data-split]").forEach((h) => {
-    const lines = $$(":scope > .ln", h);
-    const hls = $$("[data-hl]", h);
-    const inHero = !!h.closest("[data-hero]");
-    const tl = gsap.timeline({ paused: true })
-      .from(lines, { yPercent: 70, autoAlpha: 0, rotation: 1.5, duration: 1, ease: "land", stagger: 0.09 }, 0)
-      .fromTo(hls, { rotation: -8, scale: 0.86 }, { rotation: -2, scale: 1, duration: 0.95, ease: "pop", stagger: 0.1 }, 0.25);
-    if (inHero && first) tl.play(0.05);
+    if (h.closest("[data-own-title]")) return; // the street plays its own titles as each panel arrives
+    const tl = titleTl(h);
+    if (h.closest("[data-hero]") && first) tl.play(0.05);
     else ScrollTrigger.create({ trigger: h, start: "top 88%", once: true, onEnter: () => tl.play() });
   });
   $$("[data-rise]").forEach((el) => {
@@ -141,29 +187,69 @@ function navTheme() {
     if (!nav.classList.contains(theme)) { nav.classList.remove(...THEMES); nav.classList.add(theme); }
     nav.classList.toggle("solid", scrollY > 8);
   };
-  ScrollTrigger.create({ start: 0, end: "max", onUpdate: mark, onRefresh: mark });
+  let out = false;
+  const go = (o: boolean) => {
+    if (o === out || $(".sheet")) return;
+    out = o;
+    gsap.to(nav, { yPercent: o ? -110 : 0, duration: 0.5, ease: "land", overwrite: true });
+  };
+  ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => { mark(); go(self.direction > 0 && self.scroll() > 160); }, onRefresh: mark });
   mark();
 }
 
 /* ---------- a word that decodes into the next one ---------- */
 
-function cycleWord(box: HTMLElement, words: { text: string; lang?: string }[], every: number, bucket = timers) {
+function cycleWord(box: HTMLElement, words: { text: string }[], every: number, bucket = timers) {
   const el = $("i", box);
   if (!el || words.length < 2) return;
   let k = Math.max(0, words.findIndex((w) => w.text.toUpperCase() === (el.textContent ?? "").toUpperCase()));
   const next = () => {
     k = (k + 1) % words.length;
-    const w = words[k], ar = w.lang === "ar";
-    el.lang = w.lang ?? "en"; el.dir = ar ? "rtl" : "ltr";
+    const w = words[k];
     gsap.timeline()
       .fromTo(box, { rotation: -5, scale: 1.05 }, { rotation: -2, scale: 1, duration: 0.85, ease: "pop" }, 0)
-      .to(el, { duration: 0.9, ease: "none", scrambleText: { text: w.text, chars: ar ? ARABIC : LATIN, speed: 0.55, revealDelay: 0.2, tweenLength: true } }, 0);
+      .to(el, { duration: 0.9, ease: "none", scrambleText: { text: w.text, chars: LATIN, speed: 0.55, revealDelay: 0.2, tweenLength: true } }, 0);
   };
   const loop = () => { if (box.isConnected) { if (ScrollTrigger.isInViewport(box)) next(); bucket.push(gsap.delayedCall(every, loop)); } };
   bucket.push(gsap.delayedCall(every, loop));
 }
 
-/* ---------- the hero: an inbox that keeps filling ---------- */
+/* ---------- the hero: an inbox that keeps filling, and a wire to the service each message needs ---------- */
+
+/** lights one chip in a row: its fill sweeps in, it pops once; the others sweep out */
+function lightChip(chips: HTMLElement[], s?: string, instant = false) {
+  chips.forEach((c) => {
+    const on = c.dataset.s === s, fill = $(".fill", c);
+    c.classList.toggle("on", on);
+    if (instant) { gsap.set(fill, { scaleX: on ? 1 : 0 }); return; }
+    gsap.killTweensOf([fill]);
+    if (on) {
+      gsap.timeline()
+        .set(fill, { transformOrigin: "0% 50%" })
+        .to(fill, { scaleX: 1, duration: 0.45, ease: "swap" }, 0)
+        .fromTo(c, { scale: 1.12 }, { scale: 1, duration: 0.7, ease: "pop" }, 0);
+    } else if (Number(gsap.getProperty(fill, "scaleX")) > 0) {
+      gsap.timeline().set(fill, { transformOrigin: "100% 50%" }).to(fill, { scaleX: 0, duration: 0.4, ease: "swap" }, 0);
+    }
+  });
+}
+
+/** a message lands: the card pops, its words rise, its grey line decodes, and a wire runs to its service */
+function enterMsg(el: HTMLElement, route?: (card: HTMLElement) => gsap.core.Timeline | void) {
+  const card = $(".card", el)!, p = $(".p", card)!, g = $(".gloss", card), send = $(".send", card);
+  const words = SplitText.create(p, { type: "words", mask: "words" });
+  const tag = SplitText.create($(".top", card)!, { type: "words", mask: "words" });
+  gsap.set([...words.masks, ...tag.masks], { verticalAlign: "top" });
+  const tl = gsap.timeline()
+    .fromTo(el, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: "land" }, 0)
+    .fromTo(card, { rotation: 7, scale: 0.82 }, { rotation: 1.2, scale: 1, duration: 1, ease: "pop" }, 0)
+    .from(tag.words, { yPercent: 110, duration: 0.6, ease: "land", stagger: 0.04, onComplete: () => tag.revert() }, 0.15)
+    .from(words.words, { yPercent: 110, duration: 0.7, ease: "land", stagger: 0.045, onComplete: () => words.revert() }, 0.22);
+  if (g) { const text = g.dataset.g || g.textContent || ""; tl.fromTo(steady(g, text), { scrambleText: { text: " " } }, decode(text, p.textContent ?? ""), 0.55); }
+  if (route) tl.add(() => { route(card); }, 0.75);
+  if (send) tl.fromTo(send, { scale: 0 }, { scale: 1, duration: 0.6, ease: "pop" }, 1.65);
+  return tl;
+}
 
 function hero(first: boolean) {
   const root = $("[data-hero]");
@@ -188,96 +274,223 @@ function hero(first: boolean) {
 
   if (!inbox) return;
   const msgs = $$<HTMLElement>(".msg", inbox);
-  const SHOW = innerWidth < 640 ? 2 : 3;
+  const SHOW = narrow() ? 2 : 3;
+  const wire = $<SVGPathElement>("[data-wire]", root), spark = $("[data-spark]", root);
   let order = 0, k = SHOW - 1;
   const live: HTMLElement[] = [];
 
-  const light = (s?: string) => chips.forEach((c) => {
-    const on = c.dataset.s === s;
-    gsap.to($(".fill", c), { scaleX: on ? 1 : 0, duration: on ? 0.7 : 0.4, ease: on ? "land" : "power2.in", overwrite: "auto" });
-    c.classList.toggle("on", on);
-  });
-  const fan = () => live.forEach((el, i) => {
+  // the wire leaves the message's label, arcs over the hero and lands on the chip it needs; a spark rides its head
+  const route = (card: HTMLElement) => {
+    const s = (card.closest(".msg") as HTMLElement | null)?.dataset.s;
+    const chip = chips.find((c) => c.dataset.s === s);
+    const tag = $(".tag", card);
+    if (!wire || !spark || !chip || !tag) { lightChip(chips, s); return; }
+    const st = root.getBoundingClientRect(), a = tag.getBoundingClientRect(), b = chip.getBoundingClientRect();
+    const x0 = a.left - st.left + 4, y0 = a.top - st.top + a.height / 2;
+    const x2 = b.left - st.left + b.width / 2, y2 = b.top - st.top - 3;
+    // on a phone the chips sit under the message, so the wire swings out round its right side and drops onto the chip
+    wire.setAttribute("d", narrow()
+      ? `M${x0},${y0} Q${Math.min(st.width - 12, Math.max(x0, x2) + 230)},${(y0 + y2) / 2} ${x2},${y2}`
+      : `M${x0},${y0} Q${(x0 + x2) / 2},${Math.min(y0, y2) - 280} ${x2},${y2}`);
+    return gsap.timeline()
+      .set(wire, { autoAlpha: 1, drawSVG: "0% 0%" })
+      .set(spark, { autoAlpha: 1, scale: 1 })
+      .to(wire, { drawSVG: "0% 100%", duration: 1, ease: "swap" }, 0)
+      .to(spark, { duration: 1, ease: "swap", motionPath: { path: wire, align: wire, alignOrigin: [0.5, 0.5] } }, 0)
+      .to(spark, { scale: 2.4, autoAlpha: 0, duration: 0.4, ease: "power2.out" }, 0.98)
+      .to(wire, { drawSVG: "100% 100%", duration: 0.6, ease: "swap" }, 0.85)
+      .add(() => lightChip(chips, s), 0.95);
+  };
+
+  // older messages shrink, dim and fan left and right
+  const fan = (instant = false) => live.forEach((el, i) => {
     const d = live.length - 1 - i;
     el.dataset.odd = String(d % 2);
     el.classList.toggle("live", d === 0);
-    gsap.to($(".card", el), { rotation: d % 2 ? -1.6 : 1.2, scale: 1 - d * 0.035, "--dim": Math.min(d, 3) * 22, duration: 0.8, ease: "land", overwrite: "auto" });
+    const props = { rotation: d % 2 ? -1.6 : 1.2, scale: 1 - d * 0.035, "--dim": Math.min(d, 3) * 22 };
+    if (instant) gsap.set($(".card", el), props); else gsap.to($(".card", el), { ...props, duration: 0.8, ease: "land", overwrite: "auto" });
   });
 
-  msgs.forEach((m, i) => { if (i < SHOW) { m.style.order = String(order++); live.push(m); } else gsap.set(m, { display: "none" }); });
-  fan();
-  light(live[live.length - 1]?.dataset.s);
+  msgs.forEach((m, i) => { if (i < SHOW) { m.style.order = String(order++); m.style.display = "block"; live.push(m); } else m.style.display = "none"; });
+  fan(true);
+  lightChip(chips, live[live.length - 1]?.dataset.s, true);
   if (first) gsap.from(live.map((m) => $(".card", m)), { y: 90, autoAlpha: 0, rotation: 7, scale: 0.82, duration: 1, ease: "pop", stagger: 0.14, delay: 0.5 });
 
   const step = () => {
     if (!inbox.isConnected) return;
-    if (ScrollTrigger.isInViewport(inbox) && !inbox.matches(":hover")) {
+    if (ScrollTrigger.isInViewport(inbox) && !inbox.matches(":hover") && !document.hidden) {
+      const state = Flip.getState(live);
       k = (k + 1) % msgs.length;
       const m = msgs[k], old = live.shift();
-      if (old) gsap.to(old, { autoAlpha: 0, y: -40, duration: 0.45, ease: "power2.in", onComplete: () => { gsap.set(old, { display: "none", clearProps: "y,opacity,visibility" }); } });
+      if (old) old.style.display = "none";
       m.style.order = String(order++);
-      gsap.set(m, { display: "block" });
+      m.style.display = "block";
       live.push(m);
-      gsap.fromTo(m, { y: 90, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: "land", delay: 0.2 });
-      gsap.fromTo($(".card", m), { rotation: 7, scale: 0.82 }, { rotation: 1.2, scale: 1, duration: 1, ease: "pop", delay: 0.2 });
       fan();
-      light(m.dataset.s);
+      // the stack reflows: older messages ride up and fan, the oldest leaves
+      Flip.from(state, {
+        targets: old ? [...live, old] : live, duration: 0.9, ease: "land", absolute: old ? [old] : false,
+        onEnter: (els) => { enterMsg(els[0] as HTMLElement, route); },
+        onLeave: (els) => { gsap.fromTo(els, { autoAlpha: 1 }, { autoAlpha: 0, yPercent: -60, duration: 0.5, ease: "swap", onComplete: () => gsap.set(els, { clearProps: "all", display: "none" }) }); },
+      });
     }
-    timers.push(gsap.delayedCall(3.4, step));
+    timers.push(gsap.delayedCall(3.6, step));
   };
-  timers.push(gsap.delayedCall(3.8, step));
+  timers.push(gsap.delayedCall(3.4, step));
 }
 
 /* ---------- the services street ---------- */
+
+/** one service plays as it arrives: its name decodes, their message lands, our reply answers */
+function panelTl(p: HTMLElement) {
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "land" } });
+  const h = $("h3", p);
+  if (h) titleTl(h, tl, 0);
+  const card = $(".msg .card", p), reply = $(".reply", p), meta = $(".meta", p);
+  if (meta) tl.fromTo(meta, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.2);
+  if (card) {
+    const text = $(".p", card)!, g = $(".gloss", card), send = $(".send", card);
+    const ask = SplitText.create(text, { type: "words", mask: "words" });
+    tl.fromTo(card, { y: 70, autoAlpha: 0, rotation: 6, scale: 0.85 }, { y: 0, autoAlpha: 1, rotation: -1.5, scale: 1, duration: 0.75, ease: "pop" }, 0.2)
+      .fromTo(ask.words, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.03 }, 0.3);
+    if (g) { const t = g.dataset.g || g.textContent || ""; tl.fromTo(steady(g, t), { scrambleText: { text: " " } }, decode(t, text.textContent ?? "", 0.75), 0.45); }
+    if (send) tl.fromTo(send, { scale: 0 }, { scale: 1, duration: 0.5, ease: "pop" }, 1.05);
+  }
+  if (reply) {
+    const say = SplitText.create($("p", reply)!, { type: "words", mask: "words" });
+    tl.fromTo(reply, { autoAlpha: 0, scale: 0.7, y: 26, rotation: -4 }, { autoAlpha: 1, scale: 1, y: 0, rotation: 1.2, duration: 0.7, ease: "pop" }, 0.6)
+      .fromTo(say.words, { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.025 }, 0.7);
+  }
+  return tl;
+}
 
 function street() {
   const sec = $("[data-street]");
   if (!sec) return;
   const track = $(".street-track", sec)!;
   const panels = $$(".sv", track);
+  const phs = panels.map((p) => $(".ph", p));
+  const imgs = panels.map((p) => $(".ph img", p));
   const chips = $$(".street-head .chip", sec);
   const no = $("[data-street-no]", sec);
+  const intro = $(".street-intro", sec), outro = $(".street-outro", sec);
+  const tls = panels.map(panelTl);
+  const ends = [intro, outro].map((el) => (el ? titleTl($("[data-split]", el)!) : null));
+  const played = panels.map(() => false);
+  let cur = -1;
+  const mark = (k: number) => {
+    if (k === cur) return;
+    cur = k;
+    lightChip(chips, chips[k]?.dataset.s);
+    if (no) gsap.to(no, { duration: 0.5, ease: "none", overwrite: true, scrambleText: { text: String(k + 1).padStart(2, "0"), chars: "0123456789", speed: 0.6 } });
+  };
+  const play = (k: number, want: boolean) => {
+    if (want && !played[k]) { played[k] = true; tls[k].timeScale(1).play(); }
+    else if (!want && played[k]) { played[k] = false; tls[k].timeScale(1.8).reverse(); }
+  };
   const mm = gsap.matchMedia();
-  mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+
+  // wide screens: the page pins and the street slides past on a great wheel. Each panel rides the rim, its photo
+  // window opens as it comes in, and it plays as it reaches the middle
+  mm.add(WIDE_Q, () => {
     sec.classList.add("pinned");
     const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    let cur = -1;
-    const mark = (k: number) => {
-      if (k === cur) return; cur = k;
-      chips.forEach((c, i) => { const on = i === k; c.classList.toggle("on", on); gsap.to($(".fill", c), { scaleX: on ? 1 : 0, duration: on ? 0.6 : 0.35, ease: on ? "land" : "power2.in", overwrite: "auto" }); });
-      if (no) no.textContent = String(Math.max(k, 0) + 1).padStart(2, "0");
+    const tick = () => {
+      const x = Number(gsap.getProperty(track, "x")), w = innerWidth, r = w * 3.1;
+      const near = sec.getBoundingClientRect().top < innerHeight * 0.55;
+      let best = 0, bd = Infinity;
+      panels.forEach((p, k) => {
+        const vx = p.offsetLeft + x, cx = vx + p.offsetWidth / 2 - w / 2;
+        if (Math.abs(cx) < bd) { bd = Math.abs(cx); best = k; }
+        const th = Math.asin(gsap.utils.clamp(-0.9, 0.9, cx / r));
+        gsap.set(p, { y: r * (1 - Math.cos(th)), rotation: (th * 180) / Math.PI });
+        const open = gsap.utils.clamp(0, 1, (w * 1.02 - vx) / (w * 0.42)), side = 50 - 50 * open;
+        if (phs[k]) gsap.set(phs[k], { clipPath: `inset(0% ${side}% 0% ${side}% round 24px)` });
+        if (imgs[k]) gsap.set(imgs[k], { xPercent: gsap.utils.clamp(-10, 10, (-cx / w) * 12), scale: 1.2 - 0.12 * open });
+        if (near && vx < w * 0.8) play(k, true); else if (vx > w * 0.92 || !near) play(k, false);
+      });
+      if (ends[0]) near ? ends[0].timeScale(1).play() : ends[0].timeScale(1.8).reverse();
+      if (ends[1] && outro) (near && outro.offsetLeft + x < w * 0.8) ? ends[1].timeScale(1).play() : ends[1].timeScale(1.8).reverse();
+      mark(best);
     };
     const slide = gsap.to(track, {
-      x: () => -dist(), ease: "none",
-      scrollTrigger: {
-        trigger: sec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: () => {
-          const mid = innerWidth / 2;
-          let best = 0, bd = Infinity;
-          panels.forEach((p, i) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = i; } });
-          mark(best);
-        },
-      },
+      x: () => -dist(), ease: "none", onUpdate: tick,
+      scrollTrigger: { id: "street", trigger: sec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1, onRefresh: tick },
     });
-    mark(0);
-    // each photo drifts against the street, and each conversation pops in as its panel arrives
-    panels.forEach((p) => {
-      const img = $("img", p);
-      if (img) gsap.fromTo(img, { xPercent: 6 }, { xPercent: -6, ease: "none", scrollTrigger: { trigger: p, containerAnimation: slide, start: "left right", end: "right left", scrub: true } });
-      const talk = $$(".talk > *", p);
-      gsap.from(talk, { y: 50, autoAlpha: 0, rotation: 5, scale: 0.86, duration: 0.9, ease: "pop", stagger: 0.18, scrollTrigger: { trigger: p, containerAnimation: slide, start: "left 72%", once: true } });
-    });
-    // the rail jumps to a service
+    ScrollTrigger.create({ trigger: sec, start: "top bottom", end: "top top", onUpdate: tick });
+    // the street rises into place as the hero leaves
+    gsap.fromTo(track, { y: 160 }, { y: 0, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "top top", scrub: true } });
+    tick();
     chips.forEach((c, i) => c.addEventListener("click", () => {
       const st = slide.scrollTrigger!, p = panels[i];
-      const x = p.offsetLeft + p.offsetWidth / 2 - innerWidth / 2;
-      const y = st.start + (Math.min(Math.max(x, 0), dist()) / (dist() || 1)) * (st.end - st.start);
+      const x = gsap.utils.clamp(0, dist(), p.offsetLeft + p.offsetWidth / 2 - innerWidth / 2);
+      const y = st.start + (x / (dist() || 1)) * (st.end - st.start);
       lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: "smooth" });
     }));
-    return () => sec.classList.remove("pinned");
+    return () => { sec.classList.remove("pinned"); gsap.set([...panels, ...phs, ...imgs].filter(Boolean), { clearProps: "transform,clipPath" }); };
   });
-  mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-    panels.forEach((p) => gsap.from($$(".talk > *", p), { y: 40, autoAlpha: 0, rotation: 4, duration: 0.9, ease: "pop", stagger: 0.15, scrollTrigger: { trigger: p, start: "top 70%", once: true } }));
+
+  // upright phones and tablets with a finger: a row the thumb swipes, one service per swipe. Each one plays as it
+  // reaches the middle and plays back if you swipe back past it
+  mm.add(SWIPE_Q, () => {
+    sec.classList.add("swipe");
+    let near = false;
+    const tickH = () => {
+      const x = track.scrollLeft, w = track.clientWidth;
+      let best = 0, bd = Infinity;
+      panels.forEach((p, k) => {
+        const cx = p.offsetLeft + p.offsetWidth / 2 - x - w / 2;
+        if (Math.abs(cx) < bd) { bd = Math.abs(cx); best = k; }
+        if (near && cx < w * 0.3) play(k, true); else if (cx > w * 0.6 || !near) play(k, false);
+      });
+      mark(best);
+    };
+    const onScroll = () => tickH();
+    track.addEventListener("scroll", onScroll, { passive: true });
+    ScrollTrigger.create({ trigger: sec, start: "top 70%", end: "bottom top", onToggle: (self) => { near = self.isActive; tickH(); } });
+    ends[0]?.progress(1);
+    chips.forEach((c, i) => c.addEventListener("click", () => { const p = panels[i]; track.scrollTo({ left: p.offsetLeft + p.offsetWidth / 2 - track.clientWidth / 2, behavior: "smooth" }); }));
+    return () => { sec.classList.remove("swipe"); track.removeEventListener("scroll", onScroll); };
+  });
+
+  // anything else narrow (a phone on its side, a thin window with a mouse): the street stands up, and each service
+  // plays as it scrolls in, its photo window opening under the thumb
+  mm.add(STACK_Q, () => {
+    [[intro, ends[0]], ...panels.map((p, k) => [p, tls[k]]), [outro, ends[1]]].forEach(([el, t]) => {
+      if (el && t) ScrollTrigger.create({ trigger: el as HTMLElement, start: "top 80%", onEnter: () => (t as gsap.core.Timeline).timeScale(1).play(), onLeaveBack: () => (t as gsap.core.Timeline).timeScale(1.8).reverse() });
+    });
+    phs.forEach((ph, k) => {
+      if (!ph) return;
+      gsap.fromTo(ph, { clipPath: "inset(0% 30% 0% 30% round 24px)" }, { clipPath: "inset(0% 0% 0% 0% round 24px)", ease: "none", scrollTrigger: { trigger: ph, start: "top bottom", end: "top 50%", scrub: true } });
+      if (imgs[k]) gsap.fromTo(imgs[k], { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1, ease: "none", scrollTrigger: { trigger: ph, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+  });
+}
+
+/* ---------- a pile of photos, dealt onto the table and opened into a fan; tap one to bring it to the front ---------- */
+
+const FAN = [{ x: -108, y: 30, rotation: -9, scale: 0.93 }, { x: 0, y: -10, rotation: -1.5, scale: 1 }, { x: 110, y: 22, rotation: 7.5, scale: 0.95 }];
+const FAN_Z = [1, 3, 2];
+function piles() {
+  $$("[data-pile]").forEach((pile) => {
+    const cards = $$(":scope > *", pile);
+    const at = (i: number) => { const f = pile.offsetWidth / 340, a = FAN[i], fx = narrow() ? 0.62 : 1; return { x: a.x * f * fx, y: a.y * f, rotation: a.rotation, scale: a.scale }; };
+    let ready = false, front = 1;
+    cards.forEach((c, i) => gsap.set(c, { zIndex: FAN_Z[i], autoAlpha: 0 }));
+    const deal = () => cards.forEach((c, i) => gsap.timeline({ delay: [0.18, 0, 0.09][i], onComplete: () => { if (i === 0) ready = true; } })
+      .fromTo(c, { x: 0, y: 300, rotation: 12, scale: 0.86, autoAlpha: 0 }, { x: 0, y: 0, rotation: [-3, 0, 3][i], scale: 0.96, autoAlpha: 1, duration: 0.6, ease: "land" })
+      .to(c, { ...at(i), autoAlpha: 1, duration: 0.75, ease: "pop" }, "-=.08"));
+    ScrollTrigger.create({ trigger: pile, start: "top 85%", once: true, onEnter: deal });
+    cards.forEach((c, i) => {
+      c.addEventListener("click", () => {
+        if (i === front) return;
+        front = i;
+        cards.forEach((o, j) => gsap.set(o, { zIndex: j === i ? 4 : FAN_Z[j] }));
+        gsap.timeline().to(c, { scale: FAN[i].scale * 1.05, duration: 0.2, ease: "power2.out" }).to(c, { scale: FAN[i].scale, duration: 0.55, ease: "pop" });
+      });
+      c.addEventListener("pointerenter", () => ready && gsap.to(c, { y: at(i).y - 16, rotation: FAN[i].rotation * 0.6, duration: 0.45, ease: "land", overwrite: "auto" }));
+      c.addEventListener("pointerleave", () => ready && gsap.to(c, { y: at(i).y, rotation: FAN[i].rotation, duration: 0.5, ease: "land", overwrite: "auto" }));
+    });
   });
 }
 
@@ -294,11 +507,6 @@ function work() {
 /* ---------- footer ---------- */
 
 function footer() {
-  const w = $("[data-foot-word]");
-  if (w && !w.dataset.bound) {
-    w.dataset.bound = "1";
-    cycleWord(w, [{ text: "English", lang: "en" }, { text: "العربية", lang: "ar" }, { text: "Français", lang: "fr" }], 3, []);
-  }
   const top = $("[data-to-top]");
   if (top && !top.dataset.bound) {
     top.dataset.bound = "1";
@@ -318,6 +526,7 @@ function bind(first: boolean) {
     titles(first);
     domes();
     street();
+    piles();
     work();
     navTheme();
   });

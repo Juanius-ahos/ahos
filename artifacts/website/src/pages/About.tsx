@@ -32,7 +32,11 @@ export default function About() {
       <div className="dome-wrap">
         <section className="sec on-ink" data-dome="" aria-labelledby="founder-title">
           <div className="wrap founder">
-            <figure data-rise=""><img src={asset("/team/jean-paul-400.webp")} width={400} height={400} alt="Jean Paul, founder of AHOS" loading="lazy" decoding="async" /></figure>
+            <div className="pile" data-pile="" aria-label="Jean Paul, and two of the sites we built. Tap a photo to bring it to the front">
+              <figure><img src={asset("/work/h-threads-640.webp")} width={640} height={400} alt="Threads Activewear, an online store we built" loading="lazy" decoding="async" /></figure>
+              <figure><img src={asset("/team/jean-paul-400.webp")} width={400} height={400} alt="Jean Paul, founder of AHOS" loading="lazy" decoding="async" /></figure>
+              <figure><img src={asset("/work/h-interpreter-640.webp")} width={640} height={400} alt="Issam Albalushi's Gulf business site, which we built" loading="lazy" decoding="async" /></figure>
+            </div>
             <div>
               <span className="kick">The founder</span>
               <Title id="founder-title" size="m" lines={["The person", "*you will talk to"]} />
