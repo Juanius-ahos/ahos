@@ -569,3 +569,31 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   border-top: 2px solid var(--orange); border-radius: 50% 50% 0 0 / var(--r, 0px) var(--r, 0px) 0 0;
   box-shadow: inset 0 30px 60px -30px rgba(255,106,26,.8); opacity: var(--rim, 0); }
 .on-orange[data-dome]::after { border-top-color: var(--paper); box-shadow: inset 0 30px 60px -30px rgba(255,240,225,.6); }
+
+/* ---------- upright phones: the hero is one picture, as on the Issam site ----------
+   The headline sits above one full-width picture; two messages rest on its lower half; the chips follow. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .hero-side { overflow: clip; border-radius: 20px; min-height: 300px; }
+  .screens { inset: 0; width: 100%; height: 100%; }
+  .screens figure { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 20px; transform: none !important; box-shadow: none; border: 0; }
+  .screens figure:not([data-shot="issam"]) { display: none; }
+  .screens figure picture { display: block; width: 100%; height: 100%; }
+  .screens figure img { object-position: 50% 12%; }
+  .screens figure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,6,0) 35%, rgba(5,5,6,.55) 100%); }
+  .inbox { inset: auto 0 0 0; height: auto; max-height: 100%; padding: 0 12px 12px; gap: 8px; }
+  .inbox .msg { width: min(300px, 92%); }
+  .inbox .msg[data-odd="1"] { margin-left: auto; }
+}
+
+/* ---------- phones: forms and numbered lists fit the screen ---------- */
+/* A text field asks for about 20 characters of room by default; let every form column shrink to the screen. */
+.form, .field { grid-template-columns: minmax(0, 1fr); }
+.field input, .field textarea { min-width: 0; }
+@media (max-width: 640px) { .form-row { grid-template-columns: minmax(0, 1fr); } }
+/* Some pages set a list's columns on each row; on a phone every list is number + text. */
+@media (max-width: 860px) {
+  .rows li[style] { grid-template-columns: 48px minmax(0, 1fr) !important; }
+  .rows li[style] > :nth-child(n+3) { grid-column: 2; }
+}
+/* the radio behind each choice pill is invisible; keep it from stretching to the field's width and widening the page */
+.field .choice input { width: 1px; height: 1px; padding: 0; border: 0; }

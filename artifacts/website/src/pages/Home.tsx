@@ -45,7 +45,13 @@ export default function Home() {
           <div className="hero-side">
             <div className="screens" aria-hidden="true">
               {HERO_SHOTS.map((s) => (
-                <figure key={s}><img src={asset(`/work/h-${s}-640.webp`)} width={640} height={400} alt="" decoding="async" /></figure>
+                <figure key={s} data-shot={s}>
+                  <picture>
+                    {/* an upright phone shows one tall picture, the Issam site as a phone sees it */}
+                    {s === "issam" && <source media="(orientation: portrait) and (max-width: 700px)" srcSet={asset("/work/m-issam.webp")} width={390} height={844} />}
+                    <img src={asset(`/work/h-${s}-640.webp`)} width={640} height={400} alt="" decoding="async" />
+                  </picture>
+                </figure>
               ))}
             </div>
             <div className="inbox" data-inbox="" data-intro="" aria-label="Example messages. Tap one to send it to us on WhatsApp">

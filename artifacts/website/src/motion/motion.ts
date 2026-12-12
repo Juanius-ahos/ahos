@@ -279,7 +279,8 @@ function hero(first: boolean) {
 
   if (!inbox) return;
   const msgs = $$<HTMLElement>(".msg", inbox);
-  const SHOW = narrow() ? 2 : 3;
+  // an upright phone shows one message on the picture, so the picture still reads; a tablet two
+  const SHOW = narrow() ? (innerWidth < 700 ? 1 : 2) : 3;
   const wire = $<SVGPathElement>("[data-wire]", root), spark = $("[data-spark]", root);
   let order = 0, k = SHOW - 1;
   const live: HTMLElement[] = [];
@@ -336,7 +337,7 @@ function hero(first: boolean) {
       Flip.from(state, {
         targets: old ? [...live, old] : live, duration: 0.9, ease: "land", absolute: old ? [old] : false,
         onEnter: (els) => { enterMsg(els[0] as HTMLElement, route); },
-        onLeave: (els) => { gsap.fromTo(els, { autoAlpha: 1 }, { autoAlpha: 0, yPercent: -60, duration: 0.5, ease: "swap", onComplete: () => gsap.set(els, { clearProps: "all", display: "none" }) }); },
+        onLeave: (els) => { gsap.fromTo(els, { autoAlpha: 1 }, { autoAlpha: 0, yPercent: -60, duration: 0.5, ease: "swap", onComplete: () => { gsap.set(els, { clearProps: "all" }); (els as HTMLElement[]).forEach((e) => { e.style.display = "none"; }); } }); },
       });
     }
     timers.push(gsap.delayedCall(3.6, step));
