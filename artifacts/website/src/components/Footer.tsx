@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Logo, Mark } from "./Mark";
+import { FxLayer } from "./fx/FxLayer";
 import { WaIcon, useBeirut } from "./ui";
 import { nav, services, site } from "../site.config";
 import { trackEvent } from "../lib/analytics";
@@ -23,7 +24,8 @@ export function Footer() {
 
   return (
     <div className="dome-wrap" data-under="">
-      <footer className="foot on-ink" data-dome="" aria-labelledby="ft-title">
+      <footer className="foot on-ink fx-host" data-dome="" aria-labelledby="ft-title">
+        <FxLayer kind="arcs" />
         <div className="wrap">
           <span className="kick">Contact</span>
           <h2 id="ft-title" className="t" data-split="">

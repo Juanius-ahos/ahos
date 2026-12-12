@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { FxLayer } from "../components/fx/FxLayer";
 import { Arrow, Chip, Icon, Msg, Qa, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
 import { asset, caseStudies, homeFaq, leadMessages, pricing, process, projectById, projects, replies, services, site } from "../site.config";
 
@@ -23,7 +24,8 @@ export default function Home() {
   return (
     <>
       {/* ---------- 1. the first screen: a headline, and messages you can send as they are ---------- */}
-      <section className="hero on-paper" data-hero="" aria-labelledby="hero-title">
+      <section className="hero on-paper fx-host" data-hero="" aria-labelledby="hero-title">
+        <FxLayer kind="glyph" haze={0.22} />
         <div className="wrap hero-grid">
           <div>
             <h1 id="hero-title" className="t" data-split="" data-intro="">
