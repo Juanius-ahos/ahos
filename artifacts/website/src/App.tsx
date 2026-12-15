@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Route, Router, Switch, useLocation } from "wouter";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
+import { Backdrop } from "./components/fx/Backdrop";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import ServicePage from "./pages/Service";
@@ -101,6 +102,7 @@ function Routes() {
 export default function App({ ssrPath }: { ssrPath?: string }) {
   return (
     <Router base={BASE} ssrPath={ssrPath ? `${BASE}${ssrPath}` : undefined}>
+      <Backdrop />
       <a href="#main" className="skip">Skip to content</a>
       <Nav />
       <main id="main">

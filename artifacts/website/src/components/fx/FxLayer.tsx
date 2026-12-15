@@ -12,13 +12,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
  */
 
 const Arcs = lazy(() => import("./ChromeArcs"));
-const Glyph = lazy(() => import("./GlyphField"));
 
-type Kind = "arcs" | "glyph";
+type Kind = "arcs";
 type Profile = { still: boolean; interactive: boolean };
-
-/** True where the shader backgrounds may run: WebGL present, no data saver, a mouse and at least four cores. */
-export function canRunShaders() { return profile() !== null; }
 
 function profile(): Profile | null {
   if (typeof window === "undefined" || typeof window.WebGLRenderingContext === "undefined") return null;
@@ -34,7 +30,7 @@ function profile(): Profile | null {
 /** Outer and inner fringes of the chrome streaks: AHOS orange outside, a deeper amber inside. */
 const ARC_TINT: [string, string] = ["#ff6a1a", "#ff8a3d"];
 
-export function FxLayer({ kind, haze = 0.17 }: { kind: Kind; haze?: number }) {
+export function FxLayer({ kind }: { kind: Kind }) {
   const ref = useRef<HTMLDivElement>(null);
   const [prof, setProf] = useState<Profile | null>(null);
   const [mount, setMount] = useState(false);
@@ -61,11 +57,7 @@ export function FxLayer({ kind, haze = 0.17 }: { kind: Kind; haze?: number }) {
     <div ref={ref} className={`fx-layer fx-${kind}`} aria-hidden="true">
       {mount && prof && (
         <Suspense fallback={null}>
-          {kind === "arcs" ? (
-            <Arcs tint={ARC_TINT} speed={prof.still ? 0 : 0.8} interactive={prof.interactive} pixelRatio={1.5} host=".fx-host" label="" />
-          ) : (
-            <Glyph glowColor="#efe9df" shapeColor="#ff6a1a" fontSize={11} haze={haze} interactive={prof.interactive} still={prof.still} pixelRatio={1.5} host=".fx-host" />
-          )}
+          <Arcs tint={ARC_TINT} speed={prof.still ? 0 : 0.8} interactive={prof.interactive} pixelRatio={1.5} host=".fx-host" label="" />
         </Suspense>
       )}
     </div>

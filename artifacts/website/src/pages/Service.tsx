@@ -1,6 +1,6 @@
 import { Link } from "wouter";
-import { Arrow, Msg, PageHead, Qa, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
-import { caseStudies, process, projectById, replies, services, type Service } from "../site.config";
+import { Arrow, Msg, PageHead, Qa, Reply, Shot, Steps, TextLink, Title, WaButton, messageFor } from "../components/ui";
+import { caseStudies, projectById, replies, services, type Service } from "../site.config";
 
 export default function ServicePage({ s }: { s: Service }) {
   const proof = s.proofProject ? projectById(s.proofProject) : undefined;
@@ -23,7 +23,7 @@ export default function ServicePage({ s }: { s: Service }) {
       </PageHead>
 
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-label="Why it matters">
+        <section className="sec on-ink" aria-label="Why it matters">
           <div className="wrap">
             <p className="t t-s" style={{ maxWidth: "24em", lineHeight: 1.1 }} data-rise="">{s.problem}</p>
           </div>
@@ -31,7 +31,7 @@ export default function ServicePage({ s }: { s: Service }) {
       </div>
 
       <div className="dome-wrap">
-        <section className="sec on-paper" data-dome="" aria-labelledby="offers-title">
+        <section className="sec on-paper" aria-labelledby="offers-title">
           <div className="wrap">
             <header className="sh">
               <div><span className="kick">{s.label}</span><Title id="offers-title" size="m" lines={["What we", "*make"]} /></div>
@@ -54,7 +54,7 @@ export default function ServicePage({ s }: { s: Service }) {
 
       {proof && (
         <div className="dome-wrap">
-          <section className="sec on-stone" data-dome="" aria-labelledby="proof-title">
+          <section className="sec on-stone" data-look="contours" aria-labelledby="proof-title">
             <div className="wrap wk">
               {proof.shot ? <Link href={proof.caseStudy} className="wk-media" data-unmask="" tabIndex={-1} aria-hidden="true"><Shot p={proof} /></Link> : <div className="wk-media tile" aria-hidden="true"><b>{proof.name}</b></div>}
               <div data-rise="">
@@ -69,24 +69,10 @@ export default function ServicePage({ s }: { s: Service }) {
         </div>
       )}
 
-      <div className="dome-wrap">
-        <section className="sec on-orange" data-dome="" aria-labelledby="proc-title">
-          <div className="wrap">
-            <header className="sh">
-              <div><Title id="proc-title" size="m" lines={["How it", "*goes"]} /></div>
-              <p className="lead" data-rise="">A free call, a fixed quote within 24 hours, designs you sign off, then the build.</p>
-            </header>
-            <ol className="rows" data-stagger="">
-              {process.map((p, i) => (
-                <li key={p.name}><span className="no">{String(i + 1).padStart(2, "0")}</span><h3>{p.name}</h3><p>{p.body}</p><span className="when">{p.time}</span></li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      </div>
+      <Steps id="proc-title" size="m" title={["How it", "*goes"]} lead="A free call, a fixed quote within 24 hours, designs you sign off, then the build." />
 
       <div className="dome-wrap">
-        <section className="sec on-paper" data-dome="" aria-labelledby="faq-title">
+        <section className="sec on-cream" data-dome="" aria-labelledby="faq-title">
           <div className="wrap qa-grid">
             <header>
               <Title id="faq-title" size="m" lines={["Straight", "*answers"]} />

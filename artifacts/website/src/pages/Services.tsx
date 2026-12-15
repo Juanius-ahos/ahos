@@ -26,7 +26,7 @@ export default function Services() {
       </section>
 
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-labelledby="out-title">
+        <section className="sec on-ink" aria-labelledby="out-title">
           <div className="wrap">
             <header className="sh">
               <div><span className="kick">Or start from what you need</span><Title id="out-title" size="l" lines={["Four", "*outcomes"]} /></div>

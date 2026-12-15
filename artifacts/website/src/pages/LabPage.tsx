@@ -33,7 +33,7 @@ export default function LabPage() {
       <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "Lab" }]} title={["Motion and 3D,", "*made in house"]}
         lead="The reels we make for ourselves. Same team, same tools we use on your site." />
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-label="The reels">
+        <section className="sec on-ink" aria-label="The reels">
           <div className="wrap">
             <div className="reels" data-stagger="">
               {REELS.map((r) => (

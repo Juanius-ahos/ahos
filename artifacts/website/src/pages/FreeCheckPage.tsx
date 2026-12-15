@@ -51,7 +51,7 @@ export default function FreeCheckPage() {
       </section>
 
       <div className="dome-wrap">
-        <section id="check" className="sec on-ink" data-dome="" aria-labelledby="check-title">
+        <section id="check" className="sec on-ink" aria-labelledby="check-title">
           <div className="wrap split">
             <div>
               <Title id="check-title" size="l" lines={["Send us", "*your link"]} />

@@ -15,7 +15,7 @@ export default function AriaAI() {
       <PageHead crumbs={[{ name: "Home", href: "/" }, { name: "ARIA" }]} title={["ARIA, our", "*AI advisor"]}
         lead="We designed and built ARIA to do what we do on a first call: understand what you want to make, and point you at the right next step. Try it." />
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-label="Chat with ARIA">
+        <section className="sec on-ink" aria-label="Chat with ARIA">
           <div className="wrap">
             <div className="aria">
               <div className="aria-box">

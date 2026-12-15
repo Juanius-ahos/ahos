@@ -158,14 +158,12 @@ function titles(first: boolean) {
 /* ---------- domes: each section rises over the one before and flattens as it lands ---------- */
 
 function domes() {
+  // where the shader runs, it paints these sections' way in and out (see Backdrop)
+  if (document.documentElement.classList.contains("bd")) return;
   $$("[data-dome]").forEach((el) => {
-    const wrap = el.parentElement as HTMLElement;
-    // behind the curve, the colour of whatever section sits above
     const all = $$("main section, footer").filter((s) => !s.closest("[data-dome]") || s === el);
     const above = all[all.indexOf(el) - 1];
-    if (wrap?.matches(".dome-wrap") && above) wrap.style.background = getComputedStyle(above).backgroundColor;
-    const isFoot = el.matches("footer");
-    const scrollTrigger = { trigger: el, start: "top bottom", end: isFoot && el.offsetHeight < innerHeight ? "bottom bottom" : "top top", scrub: true, invalidateOnRefresh: true };
+    const scrollTrigger = { trigger: el, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true };
     // the section rises as a dome with a lit rim (CSS reads --r and --rim), and flattens as it lands
     gsap.fromTo(el, { "--r": () => `${Math.round(innerHeight * 0.32)}px`, "--rim": 1 }, { "--r": "0px", "--rim": 0, ease: "power2.in", scrollTrigger });
     // the section it covers sinks back into the dark
@@ -179,7 +177,7 @@ function domes() {
 
 /* ---------- nav: wears the colours of the section beneath it ---------- */
 
-const THEMES = ["on-paper", "on-stone", "on-ink", "on-orange"];
+const THEMES = ["on-paper", "on-stone", "on-ink", "on-orange", "on-cream"];
 function navTheme() {
   const nav = $("[data-nav]");
   if (!nav) return;
@@ -481,6 +479,67 @@ function work() {
   });
 }
 
+/* ---------- the team: one photo that becomes the next person as their story reaches the middle ---------- */
+
+function team() {
+  const box = $("[data-team]");
+  if (!box) return;
+  gsap.matchMedia().add("(min-width: 901px)", () => {
+    box.classList.add("live");
+    const figs = $$(".team-stage figure", box), arts = $$(".team-list article", box);
+    figs.forEach((f, i) => {
+      if (!i) return;
+      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: arts[i], start: "top 70%", end: "top 12%", scrub: 0.6, invalidateOnRefresh: true } });
+      tl.fromTo(f, { clipPath: "inset(100% 0% 0% 0% round 28px)", rotation: 5 }, { clipPath: "inset(0% 0% 0% 0% round 28px)", rotation: i % 2 ? 2.5 : -2.5 }, 0)
+        .fromTo($("img", f), { scale: 1.35, yPercent: 14 }, { scale: 1, yPercent: 0 }, 0)
+        .to(figs[i - 1], { scale: 0.9, yPercent: -7, filter: "brightness(.35)" }, 0);
+    });
+    return () => box.classList.remove("live");
+  });
+}
+
+/* ---------- the five steps: the line draws with the scroll and lights each step it reaches ---------- */
+
+function steps() {
+  const box = $("[data-steps]");
+  if (!box) return;
+  const items = $$("[data-step]", box), now = $("[data-steps-now]", box), line = $("[data-steps-line]", box);
+  box.classList.add("live");
+  let cur = 0;
+  const light = (k: number) => {
+    items.forEach((li, i) => li.classList.toggle("on", i <= k));
+    if (k < 0 || k === cur || !now) return;
+    cur = k;
+    gsap.to(now, { duration: 0.7, ease: "none", overwrite: true, scrambleText: { text: items[k].dataset.step ?? "", chars: LATIN, speed: 0.6, revealDelay: 0.1 } });
+    gsap.fromTo($(".dot", items[k]), { scale: 1.45 }, { scale: 1, duration: 0.8, ease: "pop" });
+  };
+  light(-1);
+  gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: items[0].parentElement, start: "top 62%", end: "bottom 62%", scrub: 0.4 } });
+  items.forEach((li, i) => ScrollTrigger.create({ trigger: li, start: "top 62%", onEnter: () => light(i), onLeaveBack: () => light(i - 1) }));
+}
+
+/* ---------- questions: the topic you are reading lights up beside them ---------- */
+
+function topics() {
+  const box = $("[data-topics]");
+  if (!box) return;
+  const links = $$("nav a", box);
+  $$("[data-topic]", box).forEach((t, i) => ScrollTrigger.create({ trigger: t, start: "top 45%", end: "bottom 45%", onToggle: (self) => links[i].classList.toggle("on", self.isActive) }));
+  // an answer that opens moves everything below it
+  const again = () => ScrollTrigger.refresh();
+  $$("details", box).forEach((d) => { if (!d.dataset.watched) { d.dataset.watched = "1"; d.addEventListener("toggle", again); } });
+}
+
+/* ---------- the next project opens like a window as you reach it ---------- */
+
+function opens() {
+  $$("[data-open]").forEach((el) => {
+    gsap.fromTo(el, { clipPath: "inset(45% 30% 5% 30% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 25%", scrub: 0.5 } });
+    const img = $("img", el);
+    if (img) gsap.fromTo(img, { scale: 1.25 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 25%", scrub: 0.5 } });
+  });
+}
+
 /* ---------- footer ---------- */
 
 function footer() {
@@ -504,9 +563,13 @@ function bind(first: boolean) {
     hero(first);
     // the pinned street first: every trigger below it must be measured with its scroll length in place
     street();
+    team();
     titles(first);
     domes();
     work();
+    steps();
+    topics();
+    opens();
     navTheme();
   });
   document.documentElement.classList.remove("js-intro");
@@ -522,6 +585,7 @@ export function killMotion() {
   timers.splice(0).forEach((t) => t.kill());
   look = null;
   ctx?.revert();
+  $$("[data-steps], [data-step]").forEach((el) => el.classList.remove("live", "on"));
   ctx = null;
   const nav = $("[data-nav]");
   if (nav) gsap.set(nav, { yPercent: 0 });

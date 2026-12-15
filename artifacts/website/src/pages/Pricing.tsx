@@ -9,7 +9,7 @@ export default function Pricing() {
       </PageHead>
 
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-labelledby="inc-title">
+        <section className="sec on-ink" aria-labelledby="inc-title">
           <div className="wrap">
             <header className="sh"><div><Title id="inc-title" size="l" lines={["In every", "*project"]} /></div></header>
             <ol className="rows" data-stagger="">
@@ -22,7 +22,7 @@ export default function Pricing() {
       </div>
 
       <div className="dome-wrap">
-        <section className="sec on-paper" data-dome="" aria-labelledby="pq-title">
+        <section className="sec on-paper" aria-labelledby="pq-title">
           <div className="wrap qa-grid">
             <header><Title id="pq-title" size="m" lines={["About", "*the quote"]} /></header>
             <Qa items={pricing.faqs} openFirst />

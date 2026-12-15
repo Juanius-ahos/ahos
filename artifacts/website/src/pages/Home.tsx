@@ -1,7 +1,6 @@
 import { Link } from "wouter";
-import { FxLayer } from "../components/fx/FxLayer";
-import { Arrow, Chip, Icon, Msg, Qa, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
-import { asset, caseStudies, homeFaq, leadMessages, pricing, process, projectById, projects, replies, services, site } from "../site.config";
+import { Arrow, Chip, Icon, Msg, Qa, Steps, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
+import { asset, caseStudies, homeFaq, leadMessages, pricing, projectById, projects, replies, services, site } from "../site.config";
 
 /** The word at the end of the headline. Each one is a kind of business we have built for. */
 const WORDS = ["Shop", "Clinic", "Garage", "Restaurant", "Startup", "Store", "Brand"];
@@ -23,8 +22,7 @@ export default function Home() {
   return (
     <>
       {/* ---------- 1. the first screen: a headline, and messages you can send as they are ---------- */}
-      <section className="hero on-paper fx-host" data-hero="" aria-labelledby="hero-title">
-        <FxLayer kind="glyph" haze={0.22} />
+      <section className="hero on-paper" data-hero="" aria-labelledby="hero-title">
         <div className="wrap hero-grid">
           <div>
             <h1 id="hero-title" className="t" data-split="" data-intro="">
@@ -104,7 +102,7 @@ export default function Home() {
 
       {/* ---------- 3. the work ---------- */}
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" id="work" aria-labelledby="work-title">
+        <section className="sec on-ink" data-look="contours" id="work" aria-labelledby="work-title">
           <div className="wrap">
             <header className="sh">
               <div><span className="kick">Selected work</span><Title id="work-title" size="l" lines={["Work that", "*Ships"]} /></div>
@@ -144,30 +142,11 @@ export default function Home() {
       </div>
 
       {/* ---------- 4. how it goes, and what it costs ---------- */}
-      <div className="dome-wrap">
-        <section className="sec on-orange" data-dome="" id="how" aria-labelledby="how-title">
-          <div className="wrap">
-            <header className="sh">
-              <div><span className="kick">How we work</span><Title id="how-title" size="l" lines={["Five steps.", "*One quote"]} /></div>
-              <p className="lead" data-rise="">{pricing.promise}</p>
-            </header>
-            <ol className="rows" data-stagger="">
-              {process.map((s, i) => (
-                <li key={s.name}>
-                  <span className="no">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{s.name}</h3>
-                  <p>{s.body}</p>
-                  <span className="when">{s.time}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      </div>
+      <Steps id="how-title" kick="How we work" title={["Five steps.", "*One quote"]} lead={pricing.promise} />
 
       {/* ---------- 5. straight answers ---------- */}
       <div className="dome-wrap">
-        <section className="sec on-paper" data-dome="" aria-labelledby="faq-title">
+        <section className="sec on-cream" data-dome="" aria-labelledby="faq-title">
           <div className="wrap qa-grid">
             <header>
               <span className="kick">Questions</span>

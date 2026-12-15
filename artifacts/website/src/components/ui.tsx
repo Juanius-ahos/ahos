@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { FxLayer } from "./fx/FxLayer";
 import { Link } from "wouter";
-import { asset, leadMessages, services, site, type LeadMessage, type Project, type QA } from "../site.config";
+import { asset, leadMessages, services, site, type LeadMessage, type Project, type QA, process } from "../site.config";
 import { trackEvent } from "../lib/analytics";
 
 /* ---------- icons ---------- */
@@ -125,8 +124,7 @@ export function Crumbs({ items }: { items: { name: string; href?: string }[] }) 
 
 export function PageHead({ crumbs, title, lead, aside, children, tone = "on-paper" }: { crumbs: { name: string; href?: string }[]; title: string[]; lead?: ReactNode; aside?: ReactNode; children?: ReactNode; tone?: string }) {
   return (
-    <section className={`ph ${tone} fx-host`}>
-      <FxLayer kind="glyph" />
+    <section className={`ph ${tone}`}>
       <div className="wrap">
         <Crumbs items={crumbs} />
         <div className={`ph-grid${aside ? "" : " solo"}`}>
@@ -164,6 +162,34 @@ export function Qa({ items, openFirst }: { items: QA[]; openFirst?: boolean }) {
         </details>
       ))}
     </div>
+  );
+}
+
+/* ---------- the five steps: a line draws down the page, lighting each step and naming its moment ---------- */
+
+export function Steps({ id, kick, title, lead, size = "l" }: { id: string; kick?: string; title: string[]; lead: ReactNode; size?: "l" | "m" }) {
+  return (
+    <section className="sec on-orange" data-dome="" id="how" aria-labelledby={id}>
+      <div className="wrap steps" data-steps="">
+        <header>
+          {kick && <span className="kick">{kick}</span>}
+          <Title id={id} size={size} lines={title} />
+          <p className="lead" data-rise="">{lead}</p>
+          <p className="steps-now" aria-hidden="true" data-steps-now="">{process[0].time}</p>
+        </header>
+        <ol>
+          <i className="steps-line" aria-hidden="true" data-steps-line="" />
+          {process.map((s, i) => (
+            <li key={s.name} data-step={s.time}>
+              <span className="dot" aria-hidden="true">{i + 1}</span>
+              <h3>{s.name}</h3>
+              <p>{s.body}</p>
+              <span className="when">{s.time}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }
 

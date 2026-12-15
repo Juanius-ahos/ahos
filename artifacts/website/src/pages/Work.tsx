@@ -10,7 +10,7 @@ export default function Work() {
         <WaButton where="work_head" />
       </PageHead>
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-label="Case studies">
+        <section className="sec on-ink" data-look="contours" aria-label="Case studies">
           <div className="wrap work-list">
             {projects.map((p) => {
               const cs = caseStudies.find((c) => c.project === p.id);
@@ -37,7 +37,7 @@ export default function Work() {
       </div>
       {alsoBuilt.length > 0 && (
         <div className="dome-wrap">
-          <section className="sec tight on-paper" data-dome="" aria-labelledby="also-title">
+          <section className="sec tight on-paper" aria-labelledby="also-title">
             <div className="wrap">
               <Title id="also-title" size="s" lines={["Also built"]} />
               <p className="tags" style={{ marginTop: 20 }}>{alsoBuilt.map((a) => <a key={a.href} href={a.href} target="_blank" rel="noopener noreferrer">{a.name} ↗</a>)}</p>

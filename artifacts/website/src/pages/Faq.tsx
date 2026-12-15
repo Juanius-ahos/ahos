@@ -8,16 +8,21 @@ export default function FAQ() {
         lead="Timelines, quotes, ownership and what happens after launch. If yours is not here, ask us on WhatsApp.">
         <WaButton where="faq_head" text="Hi AHOS, I have a question." >Ask us on WhatsApp</WaButton>
       </PageHead>
-      {faqCategories.map((c, i) => (
-        <div className="dome-wrap" key={c.name}>
-          <section className={`sec ${i % 2 ? "on-paper" : "on-stone"}`} data-dome="" aria-labelledby={`fq-${i}`}>
-            <div className="wrap qa-grid">
-              <header><span className="kick">{String(i + 1).padStart(2, "0")}</span><Title id={`fq-${i}`} size="s" lines={[c.name]} /></header>
-              <Qa items={c.items} openFirst={i === 0} />
-            </div>
-          </section>
+      <section className="sec on-cream" data-dome="" aria-label="Questions by topic">
+        <div className="wrap topics" data-topics="">
+          <nav aria-label="Topics">
+            {faqCategories.map((c, i) => <a key={c.name} href={`#topic-${i + 1}`}>{c.name}</a>)}
+          </nav>
+          <div>
+            {faqCategories.map((c, i) => (
+              <div key={c.name} className="topic" id={`topic-${i + 1}`} data-topic="">
+                <Title id={`fq-${i}`} size="s" lines={[c.name]} />
+                <Qa items={c.items} openFirst={i === 0} />
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
+      </section>
     </>
   );
 }

@@ -36,7 +36,7 @@ export default function Careers() {
       </PageHead>
 
       <div className="dome-wrap">
-        <section className="sec on-ink" data-dome="" aria-labelledby="val-title">
+        <section className="sec on-ink" aria-labelledby="val-title">
           <div className="wrap">
             <header className="sh"><div><Title id="val-title" size="l" lines={["No ladders.", "*Good work"]} /></div></header>
             <ol className="rows" data-stagger="">
@@ -47,7 +47,7 @@ export default function Careers() {
       </div>
 
       <div className="dome-wrap">
-        <section className="sec on-stone" data-dome="" aria-labelledby="roles-title">
+        <section className="sec on-stone" aria-labelledby="roles-title">
           <div className="wrap">
             <header className="sh"><div><Title id="roles-title" size="m" lines={["Always", "*open to"]} /></div><p className="lead" data-rise="">No fixed openings. If you are very good at one of these, we want to hear from you.</p></header>
             <ul className="rows" data-stagger="">
@@ -58,7 +58,7 @@ export default function Careers() {
       </div>
 
       <div className="dome-wrap">
-        <section id="apply" className="sec on-paper" data-dome="" aria-labelledby="apply-title">
+        <section id="apply" className="sec on-paper" aria-labelledby="apply-title">
           <div className="wrap split">
             <div>
               <Title id="apply-title" size="m" lines={["Show us what", "*you shipped"]} />

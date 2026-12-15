@@ -24,7 +24,7 @@ export function Footer() {
 
   return (
     <div className="dome-wrap" data-under="">
-      <footer className="foot on-ink fx-host" data-dome="" aria-labelledby="ft-title">
+      <footer className="foot on-ink fx-host" aria-labelledby="ft-title">
         <FxLayer kind="arcs" />
         <div className="wrap">
           <span className="kick">Contact</span>
