@@ -180,8 +180,7 @@ export const projects: Project[] = [
     where: "Al Hamra, Oman",
     year: "2026",
     outcome: "A local guide in Al Hamra now shows his mountain trails, his trips around Oman and his two places to stay on one site, in English and Arabic, with every booking a WhatsApp message.",
-    // the site's HTTPS certificate is not issued yet; switch to https:// once it is
-    live: "http://omanwithahmed.com",
+    live: "https://omanwithahmed.com",
     liveLabel: "omanwithahmed.com",
     caseStudy: "/work/oman-with-ahmed",
     shot: "ahmed",

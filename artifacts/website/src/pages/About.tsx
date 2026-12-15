@@ -1,5 +1,11 @@
-import { LinkBtn, PageHead, Title, WaButton } from "../components/ui";
+import { Arrow, LinkBtn, PageHead, Title, WaButton } from "../components/ui";
 import { asset, caseStudies, clientReviews, process, site } from "../site.config";
+
+const GHADY_LINKS = [
+  { label: "ghayzalbuilds.xyz", href: "https://ghayzalbuilds.xyz/" },
+  { label: "Instagram", href: "https://www.instagram.com/ghayzalbuilds/" },
+  { label: "X", href: "https://x.com/ghayzal_sol" },
+];
 
 const CRAFTS = [
   { name: "Designers", body: "Interfaces and brands, drawn screen by screen and signed off by you before anything is built." },
@@ -32,11 +38,7 @@ export default function About() {
       <div className="dome-wrap">
         <section className="sec on-ink" data-dome="" aria-labelledby="founder-title">
           <div className="wrap founder">
-            <div className="pile" data-pile="" aria-label="Jean Paul, and two of the sites we built. Tap a photo to bring it to the front">
-              <figure><img src={asset("/work/h-threads-640.webp")} width={640} height={400} alt="Threads Activewear, an online store we built" loading="lazy" decoding="async" /></figure>
-              <figure><img src={asset("/team/jean-paul-400.webp")} width={400} height={400} alt="Jean Paul, founder of AHOS" loading="lazy" decoding="async" /></figure>
-              <figure><img src={asset("/work/h-interpreter-640.webp")} width={640} height={400} alt="Issam Albalushi's Gulf business site, which we built" loading="lazy" decoding="async" /></figure>
-            </div>
+            <figure data-rise=""><img src={asset("/team/jean-paul-400.webp")} width={400} height={400} alt="Jean Paul, founder of AHOS" loading="lazy" decoding="async" /></figure>
             <div>
               <span className="kick">The founder</span>
               <Title id="founder-title" size="m" lines={["The person", "*you will talk to"]} />
@@ -46,6 +48,41 @@ export default function About() {
                 <p>Today that team includes designers, engineers, AI engineers and animators. We have delivered more than 100 projects for clients in {site.areasLine}, and the goal is still the same: the best results at the best price.</p>
               </div>
               <p className="sign founder-sign"><b>Jean Paul</b>Founder, AHOS</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="dome-wrap">
+        <section className="sec on-stone" data-dome="" aria-labelledby="laetitia-title">
+          <div className="wrap founder flip">
+            <figure data-rise=""><img src={asset("/team/laetitia-800.webp")} width={800} height={800} alt="Laetitia, co-founder and AI engineer at AHOS" loading="lazy" decoding="async" /></figure>
+            <div>
+              <span className="kick">Co-founder and AI Engineer</span>
+              <Title id="laetitia-title" size="m" lines={["Meet", "*Laetitia"]} />
+              <div className="prose lead" style={{ marginTop: 26 }} data-rise="">
+                <p>Laetitia is the co-founder of AHOS and our AI engineer. She takes charge of every AI project we do.</p>
+                <p>That covers the assistants, bots and automation that answer your customers and take work off your team.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="dome-wrap">
+        <section className="sec on-ink" data-dome="" aria-labelledby="ghady-title">
+          <div className="wrap founder">
+            <figure data-rise=""><img src={asset("/team/ghady-800.webp")} width={800} height={800} alt="Ghady, lead designer at AHOS" loading="lazy" decoding="async" /></figure>
+            <div>
+              <span className="kick">Lead Designer</span>
+              <Title id="ghady-title" size="m" lines={["Meet", "*Ghady"]} />
+              <div className="prose lead" style={{ marginTop: 26 }} data-rise="">
+                <p>Ghady, known online as Ghayzal, is a Banking and Finance graduate turned digital builder. He went full-time into crypto after university, then co-founded Boom Studios, which grew from 3 to 12 people.</p>
+                <p>He likes taking ideas and turning them into something structured, scalable and real. He has worked with brands like Pudgy Penguins, Superteam and Jupiter, and his websites and motion work are on his own site.</p>
+              </div>
+              <div className="founder-links">
+                {GHADY_LINKS.map((l) => <a key={l.href} className="lnk" href={l.href} target="_blank" rel="noopener noreferrer">{l.label} <Arrow /></a>)}
+              </div>
             </div>
           </div>
         </section>

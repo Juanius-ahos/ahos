@@ -267,20 +267,18 @@ function hero(first: boolean) {
   const intro = $$("[data-intro]", root);
   gsap.set(intro, { visibility: "visible" });
   document.documentElement.classList.remove("js-intro");
-  if (first) gsap.from($$(".lead, .acts, .hero-foot, [data-build]", root), { y: 30, autoAlpha: 0, duration: 1.1, ease: "land", stagger: 0.07, delay: 0.35 });
+  if (first) gsap.from($$(".lead, .acts, .hero-foot", root), { y: 30, autoAlpha: 0, duration: 1.1, ease: "land", stagger: 0.07, delay: 0.35 });
 
-  // the made-up site leans with the pointer
-  const screens = $("[data-build]", root);
-  if (screens && fine()) {
-    const sx = gsap.quickTo(screens, "x", { duration: 1.4, ease: "land" }), sy = gsap.quickTo(screens, "y", { duration: 1.4, ease: "land" });
-    const ix = inbox ? gsap.quickTo(inbox, "x", { duration: 1.1, ease: "land" }) : null;
-    look = (cx, cy) => { const dx = cx / innerWidth - 0.5, dy = cy / innerHeight - 0.5; sx(dx * -22); sy(dy * -14); ix?.(dx * 16); };
+  // the messages lean with the pointer
+  if (inbox && fine()) {
+    const ix = gsap.quickTo(inbox, "x", { duration: 1.1, ease: "land" }), iy = gsap.quickTo(inbox, "y", { duration: 1.1, ease: "land" });
+    look = (cx, cy) => { ix((cx / innerWidth - 0.5) * 18); iy((cy / innerHeight - 0.5) * 12); };
   }
 
   if (!inbox) return;
   const msgs = $$<HTMLElement>(".msg", inbox);
-  // one message on a phone and two elsewhere, so the made-up site behind them still reads
-  const SHOW = narrow() && innerWidth < 700 ? 1 : 2;
+  // two messages fit a phone, one a short phone, three anywhere wider
+  const SHOW = innerWidth < 700 ? (innerHeight < 740 ? 1 : 2) : 3;
   const wire = $<SVGPathElement>("[data-wire]", root), spark = $("[data-spark]", root);
   let order = 0, k = SHOW - 1;
   const live: HTMLElement[] = [];
@@ -319,8 +317,6 @@ function hero(first: boolean) {
 
   msgs.forEach((m, i) => { if (i < SHOW) { m.style.order = String(order++); m.style.display = "block"; live.push(m); } else m.style.display = "none"; });
   fan(true);
-  const site = $("[data-build]", root);
-  if (site) { buildSite(site, live[live.length - 1], true); if (first) timers.push(gsap.delayedCall(0.9, () => buildSite(site, live[live.length - 1]))); }
   lightChip(chips, live[live.length - 1]?.dataset.s, true);
   if (first) gsap.from(live.map((m) => $(".card", m)), { y: 90, autoAlpha: 0, rotation: 7, scale: 0.82, duration: 1, ease: "pop", stagger: 0.14, delay: 0.5 });
 
@@ -335,7 +331,6 @@ function hero(first: boolean) {
       m.style.display = "block";
       live.push(m);
       fan();
-      if (site) timers.push(gsap.delayedCall(0.4, () => buildSite(site, m)));
       // the stack reflows: older messages ride up and fan, the oldest leaves
       Flip.from(state, {
         targets: old ? [...live, old] : live, duration: 0.9, ease: "land", absolute: old ? [old] : false,
@@ -343,76 +338,9 @@ function hero(first: boolean) {
         onLeave: (els) => { gsap.fromTo(els, { autoAlpha: 1 }, { autoAlpha: 0, yPercent: -60, duration: 0.5, ease: "swap", onComplete: () => { gsap.set(els, { clearProps: "all" }); (els as HTMLElement[]).forEach((e) => { e.style.display = "none"; }); } }); },
       });
     }
-    // long enough for the made-up site to finish and be read before the next message
-    timers.push(gsap.delayedCall(6.4, step));
+    timers.push(gsap.delayedCall(4.2, step));
   };
-  timers.push(gsap.delayedCall(6, step));
-}
-
-/* ---------- the hero's made-up sites: one built for whoever sent the latest message ---------- */
-
-let buildTl: gsap.core.Timeline | null = null;
-function buildSite(b: HTMLElement, msg: HTMLElement | undefined, instant = false) {
-  const who = msg ? $("em", msg)?.textContent ?? "" : "";
-  const site = $$<HTMLElement>(".ms", b).find((s) => s.dataset.who === who);
-  if (!site) return;
-  const prev = $$<HTMLElement>(".ms.on", b).filter((s) => s !== site);
-  const url = $('[data-b="url"]', b)!, status = $('[data-b="status"]', b)!, prog = $(".b-prog i", b);
-  const view = $(".b-view", b)!, inner = $(".ms-in", site)!, cursor = $(".b-cursor", b)!;
-  const head = $(".ms-h", site)!, text = head.dataset.head ?? "";
-  const nav = $(".ms-nav", site)!, kick = $(".ms-kick", site)!, sub = $(".ms-sub", site)!, acts = $(".ms-acts", site)!, cta = $(".ms-cta", site)!;
-  const art = $(".ms-art", site)!, artBits = $$(".ms-art svg > *", site);
-  const secH = $(".ms-sec-h", site)!, cards = $$(".ms-card", site), foot = $(".ms-foot", site)!;
-  const parts = $$(".sk", site);
-  const show = () => { prev.forEach((p) => p.classList.remove("on")); site.classList.add("on"); url.textContent = site.dataset.domain ?? ""; };
-  buildTl?.kill();
-  if (instant || reduce()) {
-    show(); head.textContent = text; status.textContent = "Live"; b.classList.remove("building"); site.classList.remove("is-sk");
-    gsap.set([inner, ...parts, ...artBits, prog, cta, status, cursor], { clearProps: "transform,opacity,visibility" });
-    return;
-  }
-  const done = (...els: Element[]) => () => els.forEach((e) => e.classList.add("done"));
-  // the cursor points at what is being made; measured inside the window, which is turned a little
-  const point = (el: Element, d = 0.4) => () => {
-    const r = el.getBoundingClientRect(), o = b.getBoundingClientRect();
-    gsap.to(cursor, { x: r.left - o.left + Math.min(36, r.width * 0.5), y: r.top - o.top + r.height * 0.55, duration: d, ease: "swap" });
-  };
-  const down = () => Math.max(0, Math.min(inner.scrollHeight - view.clientHeight, secH.offsetTop - 14));
-  buildTl = gsap.timeline({ defaults: { ease: "land" } })
-    .to(view, { autoAlpha: 0, duration: 0.22, ease: "power1.in" })
-    .add(() => {
-      show(); site.classList.add("is-sk"); parts.forEach((p) => p.classList.remove("done"));
-      head.textContent = ""; status.textContent = "Building"; b.classList.add("building");
-    })
-    .set(inner, { y: 0 })
-    .set(artBits, { scale: 0, transformOrigin: "50% 50%" })
-    .set(prog, { scaleX: 0 })
-    .set(parts, { autoAlpha: 0, y: 10 })
-    .set(view, { autoAlpha: 1 })
-    // the layout goes down as grey blocks
-    .to(parts, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.025 })
-    .to(prog, { scaleX: 1, duration: 3.2, ease: "power1.inOut" }, "<")
-    .set(cursor, { autoAlpha: 1, x: () => b.clientWidth * 0.7, y: () => b.clientHeight * 0.85 }, "<0.2")
-    // then it fills in: the nav, the headline typed, the words, the picture, the buttons
-    .add(point(nav, 0.35))
-    .add(done(nav), "+=0.3")
-    .add(point(head))
-    .to(head, { duration: 0.75, scrambleText: { text, chars: "lowerCase", speed: 0.7, revealDelay: 0.1 } }, "+=0.15")
-    .add(done(kick, sub), "-=0.3")
-    .add(done(art), "-=0.1")
-    .to(artBits, { scale: 1, duration: 0.5, ease: "pop", stagger: 0.03 }, "<")
-    .add(point(cta, 0.3), "<0.1")
-    .add(done(acts), "+=0.25")
-    .fromTo(cta, { scale: 0.7 }, { scale: 1, duration: 0.45, ease: "pop" }, "<")
-    // a look down the page: the cards and footer fill in, then back to the top
-    .to(cursor, { autoAlpha: 0, duration: 0.25 }, "+=0.1")
-    .to(inner, { y: () => -down(), duration: 0.7, ease: "power2.inOut" }, "<")
-    .add(done(secH), "-=0.35")
-    .add(() => cards.forEach((c, i) => gsap.delayedCall(i * 0.12, () => c.classList.add("done"))), "-=0.2")
-    .add(done(foot), "+=0.35")
-    .to(inner, { y: 0, duration: 0.7, ease: "power2.inOut" }, "+=0.35")
-    .add(() => { status.textContent = "Live"; b.classList.remove("building"); site.classList.remove("is-sk"); }, "-=0.15")
-    .fromTo(status, { scale: 0.6 }, { scale: 1, duration: 0.4, ease: "pop" }, "<");
+  timers.push(gsap.delayedCall(4, step));
 }
 
 /* ---------- the services street ---------- */
@@ -543,33 +471,6 @@ function street() {
   });
 }
 
-/* ---------- a pile of photos, dealt onto the table and opened into a fan; tap one to bring it to the front ---------- */
-
-const FAN = [{ x: -108, y: 30, rotation: -9, scale: 0.93 }, { x: 0, y: -10, rotation: -1.5, scale: 1 }, { x: 110, y: 22, rotation: 7.5, scale: 0.95 }];
-const FAN_Z = [1, 3, 2];
-function piles() {
-  $$("[data-pile]").forEach((pile) => {
-    const cards = $$(":scope > *", pile);
-    const at = (i: number) => { const f = pile.offsetWidth / 340, a = FAN[i], fx = narrow() ? 0.62 : 1; return { x: a.x * f * fx, y: a.y * f, rotation: a.rotation, scale: a.scale }; };
-    let ready = false, front = 1;
-    cards.forEach((c, i) => gsap.set(c, { zIndex: FAN_Z[i], autoAlpha: 0 }));
-    const deal = () => cards.forEach((c, i) => gsap.timeline({ delay: [0.18, 0, 0.09][i], onComplete: () => { if (i === 0) ready = true; } })
-      .fromTo(c, { x: 0, y: 300, rotation: 12, scale: 0.86, autoAlpha: 0 }, { x: 0, y: 0, rotation: [-3, 0, 3][i], scale: 0.96, autoAlpha: 1, duration: 0.6, ease: "land" })
-      .to(c, { ...at(i), autoAlpha: 1, duration: 0.75, ease: "pop" }, "-=.08"));
-    ScrollTrigger.create({ trigger: pile, start: "top 85%", once: true, onEnter: deal });
-    cards.forEach((c, i) => {
-      c.addEventListener("click", () => {
-        if (i === front) return;
-        front = i;
-        cards.forEach((o, j) => gsap.set(o, { zIndex: j === i ? 4 : FAN_Z[j] }));
-        gsap.timeline().to(c, { scale: FAN[i].scale * 1.05, duration: 0.2, ease: "power2.out" }).to(c, { scale: FAN[i].scale, duration: 0.55, ease: "pop" });
-      });
-      c.addEventListener("pointerenter", () => ready && gsap.to(c, { y: at(i).y - 16, rotation: FAN[i].rotation * 0.6, duration: 0.45, ease: "land", overwrite: "auto" }));
-      c.addEventListener("pointerleave", () => ready && gsap.to(c, { y: at(i).y, rotation: FAN[i].rotation, duration: 0.5, ease: "land", overwrite: "auto" }));
-    });
-  });
-}
-
 /* ---------- work: screenshots unmask as they arrive ---------- */
 
 function work() {
@@ -593,6 +494,8 @@ function footer() {
 /* ---------- lifecycle ---------- */
 
 function bind(first: boolean) {
+  // never bind over a live page: a second gsap.from() would take "unseen" as the state to end on
+  if (ctx) killMotion();
   rolls();
   magnets();
   pointer();
@@ -603,7 +506,6 @@ function bind(first: boolean) {
     street();
     titles(first);
     domes();
-    piles();
     work();
     navTheme();
   });
@@ -618,8 +520,6 @@ function bind(first: boolean) {
  */
 export function killMotion() {
   timers.splice(0).forEach((t) => t.kill());
-  buildTl?.kill();
-  buildTl = null;
   look = null;
   ctx?.revert();
   ctx = null;

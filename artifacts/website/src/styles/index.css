@@ -187,12 +187,6 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 .hero .hint { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; font-weight: 600; }
 .hero .hint svg { width: 34px; height: 14px; }
 .hero-side { position: relative; height: clamp(520px, 66vh, 680px); }
-.screens { position: absolute; inset: 0 0 auto auto; width: 92%; height: 72%; }
-.screens figure { position: absolute; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: var(--card-dim); box-shadow: 0 30px 60px rgba(40,30,20,.22); border: 1px solid rgba(20,17,13,.08); }
-.screens figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.screens figure:nth-child(1) { right: 6%; top: 18%; transform: rotate(-5deg); }
-.screens figure:nth-child(2) { right: -4%; top: 6%; transform: rotate(3deg); }
-.screens figure:nth-child(3) { right: 2%; top: 0; transform: rotate(-1deg); }
 .inbox { position: absolute; z-index: 3; left: 0; right: 12%; bottom: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 14px; }
 .inbox .msg { width: min(380px, 100%); flex: none; }
 .inbox .msg:nth-child(n+4) { display: none; }
@@ -205,11 +199,9 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 @media (max-width: 1080px) {
   .hero-grid { grid-template-columns: 1fr; }
   .hero-side { height: 460px; margin-top: 12px; }
-  .screens { width: 80%; }
 }
 @media (max-width: 640px) {
   .hero-side { height: 400px; }
-  .screens { width: 100%; height: 56%; }
   .inbox { right: 0; }
   .inbox .msg[data-odd="1"] { margin-left: 16px; }
   .card .p { font-size: 17px; }
@@ -228,7 +220,7 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 .sv .meta { margin-top: 14px; display: flex; gap: 10px 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 13.5px; color: var(--sub); }
 .sv .meta b { color: var(--fg); }
 .sv .ph { position: relative; display: block; margin-top: 22px; height: clamp(250px, 34vh, 360px); border-radius: 24px; overflow: hidden; background: var(--card-dim); box-shadow: 0 30px 60px rgba(40,30,20,.16); }
-.sv .ph img { position: absolute; top: 0; left: -12%; width: 124%; height: 100%; object-fit: cover; object-position: top; will-change: transform; }
+.sv .ph img { position: absolute; top: 0; left: -12%; width: 124%; max-width: none; height: 100%; object-fit: cover; object-position: top; will-change: transform; }
 .sv .ph.tile { display: grid; place-items: center; background: var(--orange); color: var(--ink); }
 .sv .ph.tile svg { width: 34%; height: auto; stroke-width: 1.2; }
 .sv .ph .place { position: absolute; z-index: 1; left: 14px; top: 14px; padding: 7px 11px; border-radius: 12px; background: rgba(20,17,13,.72); color: #fff; font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1.3; }
@@ -456,14 +448,6 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 .st-run { position: absolute; inset: 0; overflow: hidden; }
 .nav { will-change: transform; }
 
-/* ---------- a pile of photos, fanned; tap one to bring it to the front ---------- */
-.pile { position: relative; width: min(340px, 100%); aspect-ratio: 340 / 400; margin: 0 auto; }
-.pile figure { position: absolute; left: 12%; top: 6%; width: 76%; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; cursor: pointer;
-  background: var(--card-dim); border: 6px solid var(--paper); box-shadow: var(--shadow); }
-.pile img, .founder .pile figure img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.founder:has(.pile) { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
-@media (max-width: 800px) { .founder:has(.pile) { grid-template-columns: 1fr; } .pile { width: min(300px, 80vw); } }
-
 /* ---------- phones and tablets held upright: the first screen is one screen ---------- */
 @media (orientation: portrait) and (max-width: 1100px) {
   .hero { min-height: 0; height: 100svh; padding: calc(var(--nav-h) + 12px) 0 14px; }
@@ -473,7 +457,6 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
   .hero .lead, .hero .hint, .proof { display: none; }
   .hero .acts { margin-top: 14px; }
   .hero-side { flex: 1; height: auto; min-height: 240px; margin-top: 0; }
-  .screens { width: 100%; height: 58%; }
   .inbox { right: 0; gap: 10px; }
   .inbox .msg { width: min(320px, 88%); }
   .inbox .msg[data-odd="1"] { margin-left: 14px; }
@@ -512,7 +495,6 @@ a.msg:hover .send, a.msg:focus-visible .send, .msg.live .send { transform: scale
 /* ---------- narrow phones: highlights may wrap, the pile stays on screen, footer links keep whole words ---------- */
 @media (max-width: 600px) {
   .t .hl { white-space: normal; }
-  .founder:has(.pile) { overflow-x: clip; overflow-y: visible; }
   .ft-col:first-child { grid-column: 1 / -1; }
   .ft-col a { font-size: 16px; overflow-wrap: normal; word-break: normal; }
   .ft-col a .lbl { font-family: var(--mono); font-size: 15px; text-transform: none; }
@@ -570,104 +552,23 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 70; pointer-event
   box-shadow: inset 0 30px 60px -30px rgba(255,106,26,.8); opacity: var(--rim, 0); }
 .on-orange[data-dome]::after { border-top-color: var(--paper); box-shadow: inset 0 30px 60px -30px rgba(255,240,225,.6); }
 
-/* ---------- the hero's made-up sites: one per message, built in a browser window ---------- */
-.build { position: absolute; top: 0; right: 0; width: 92%; height: 76%; display: flex; flex-direction: column;
-  border-radius: 16px; overflow: hidden; background: #1a1b1e; box-shadow: 0 40px 90px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.1);
-  transform: rotate(-1.2deg); }
-.b-bar { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; background: #232428; font-family: var(--mono); font-size: 11px; color: #a3a3a8; }
-.b-dots { display: flex; gap: 6px; } .b-dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3b40; }
-.b-dots i:nth-child(1) { background: #ff5f57; } .b-dots i:nth-child(2) { background: #febc2e; } .b-dots i:nth-child(3) { background: #28c840; }
-.b-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 22px; padding: 0 10px; border-radius: 11px; background: #17181b; color: #d8d8dc; overflow: hidden; white-space: nowrap; }
-.b-lock { flex: none; width: 8px; height: 9px; border-radius: 2px; background: #6b6b72; }
-.b-status { display: flex; align-items: center; gap: 8px; }
-.b-status b { font-weight: 600; color: #28c840; }
-.build.building .b-status b { color: var(--orange); }
-.b-prog { width: 46px; height: 4px; border-radius: 2px; background: #3a3b40; overflow: hidden; } .b-prog i { display: block; height: 100%; width: 100%; background: var(--orange); transform-origin: 0 50%; }
-.b-view { position: relative; flex: 1; min-height: 0; overflow: hidden; container-type: inline-size; }
-.b-cursor { position: absolute; z-index: 5; left: 0; top: 0; width: 18px; height: 18px; pointer-events: none; opacity: 0;
-  clip-path: polygon(0 0, 0 100%, 30% 72%, 55% 100%, 70% 92%, 46% 64%, 85% 64%); background: #111; filter: drop-shadow(0 0 1.5px #fff); }
-
-/* one invented business's site */
-.ms { position: absolute; inset: 0; display: none; background: var(--m-bg); color: var(--m-ink); font-family: var(--serif); }
-.ms.on { display: block; }
-.ms-in { padding: 0 5cqw 4cqw; }
-.ms-nav { display: flex; align-items: center; gap: 2.4cqw; height: clamp(40px, 9cqw, 58px); border-bottom: 1px solid color-mix(in srgb, var(--m-ink) 12%, transparent); }
-.ms-logo { width: clamp(16px, 3.4cqw, 24px); aspect-ratio: 1; border-radius: 30%; background: var(--m-acc); }
-.ms-brand { font-family: var(--display); font-weight: 700; font-size: clamp(13px, 2.8cqw, 18px); letter-spacing: -.02em; }
-.ms-links { display: flex; gap: 2.6cqw; margin-left: auto; font-size: clamp(10px, 1.8cqw, 13px); opacity: .7; }
-.ms-pill { padding: .5em 1em; border-radius: 999px; border: 1.5px solid var(--m-ink); font-size: clamp(10px, 1.7cqw, 12px); font-weight: 600; white-space: nowrap; }
-.ms-hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqw; align-items: center; padding: 5cqw 0 4cqw; }
-.ms-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.6cqw; }
-.ms-kick { font-family: var(--mono); font-size: clamp(9px, 1.6cqw, 12px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--m-acc); }
-.ms-h { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 5.4cqw, 44px); line-height: 1; letter-spacing: -.035em; min-height: 1em; }
-.ms-sub { font-size: clamp(11px, 1.9cqw, 15px); line-height: 1.4; opacity: .75; max-width: 30em; }
-.ms-acts { display: flex; flex-wrap: wrap; gap: 1.4cqw; margin-top: .6cqw; }
-.ms-cta, .ms-cta2 { padding: .75em 1.3em; border-radius: 999px; font-size: clamp(10px, 1.8cqw, 13px); font-weight: 600; white-space: nowrap; }
-.ms-cta { background: var(--m-acc); color: var(--m-on); }
-.ms-cta2 { background: color-mix(in srgb, var(--m-ink) 8%, transparent); }
-.ms-art { align-self: stretch; display: grid; place-items: center; border-radius: 14px; }
-.ms-art svg { width: 100%; height: 100%; max-height: 34cqw; }
-.ms-sec { padding: 3cqw 0; }
-.ms-sec-h { display: inline-block; font-family: var(--display); font-weight: 700; font-size: clamp(14px, 3cqw, 22px); letter-spacing: -.02em; margin-bottom: 2.2cqw; }
-.ms-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4cqw; }
-.ms-card { display: flex; flex-direction: column; gap: .7cqw; padding: 1.6cqw; border-radius: 12px; background: var(--m-card); box-shadow: 0 1px 0 color-mix(in srgb, var(--m-ink) 8%, transparent); }
-.ms-card b { font-family: var(--display); font-size: clamp(11px, 2.1cqw, 16px); letter-spacing: -.01em; }
-.ms-card span { font-size: clamp(9px, 1.6cqw, 12px); opacity: .65; }
-.ms-card em { align-self: flex-start; margin-top: .6cqw; font-style: normal; font-size: clamp(9px, 1.5cqw, 11px); font-weight: 600; color: var(--m-acc); }
-.ms-thumb { display: block; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: var(--m-soft); }
-.ms-thumb svg { width: 100%; height: 100%; }
-.ms-foot { display: flex; justify-content: space-between; margin-top: 3cqw; padding-top: 2cqw; border-top: 1px solid color-mix(in srgb, var(--m-ink) 12%, transparent); font-size: clamp(9px, 1.6cqw, 12px); opacity: .7; }
-/* each brand's own feel */
-.feel-soft .ms-h { font-family: var(--serif); font-weight: 600; letter-spacing: -.03em; }
-.feel-soft .ms-card, .feel-soft .ms-art { border-radius: 18px; }
-.feel-sharp .ms-h { text-transform: uppercase; letter-spacing: -.045em; line-height: .92; }
-.feel-sharp .ms-cta, .feel-sharp .ms-cta2, .feel-sharp .ms-pill, .feel-sharp .ms-card { border-radius: 2px; }
-.feel-tech .ms-brand, .feel-tech .ms-links, .feel-tech .ms-card span { font-family: var(--mono); }
-.feel-tech .ms-cta, .feel-tech .ms-cta2, .feel-tech .ms-pill { border-radius: 8px; }
-.feel-bold .ms-h { font-weight: 800; letter-spacing: -.05em; }
-
-/* while it builds, every part is a grey block until it is filled */
-.ms .sk { position: relative; }
-.ms .sk::after { content: ""; position: absolute; inset: -2px; border-radius: 6px; background: color-mix(in srgb, var(--m-ink) 13%, var(--m-bg)); opacity: 0; transition: opacity .35s ease; pointer-events: none; }
-.ms.is-sk .sk:not(.done)::after { opacity: 1; }
-
-/* narrow windows: the made-up site stacks, as a real one would on a phone */
-@container (max-width: 460px) {
-  .ms-in { padding: 0 18px 18px; }
-  .ms-nav { gap: 10px; height: 46px; }
-  .ms-links { display: none; }
-  .ms-pill { margin-left: auto; }
-  .ms-hero { grid-template-columns: 1fr; padding: 18px 0 14px; gap: 14px; }
-  .ms-copy { gap: 8px; }
-  .ms-h { font-size: clamp(24px, 8.6cqw, 34px); }
-  .ms-sub { font-size: 13px; }
-  .ms-art { height: 120px; }
-  .ms-art svg { max-height: none; }
-  .ms-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .ms-card:nth-child(3) { display: none; }
-  .ms-card { padding: 9px; gap: 4px; }
-  .ms-sec { padding: 10px 0; }
-  .ms-sec-h { margin-bottom: 10px; font-size: 17px; }
-  .ms-foot { margin-top: 12px; padding-top: 10px; font-size: 11px; }
-}
-/* wide screens: the made-up site is the side's main picture; the messages rest on its lower left corner */
+/* ---------- the hero's messages: the side column is theirs alone ---------- */
 @media (min-width: 1081px) {
-  .build { width: 100%; height: 78%; }
-  .inbox { right: auto; left: -7%; width: min(330px, 62%); height: auto; }
-  .inbox .msg { width: 100%; }
-  .inbox .msg[data-odd="1"] { margin-left: 22px; }
+  .inbox { right: 0; justify-content: center; align-items: flex-end; gap: 18px; }
+  .inbox .msg { width: min(440px, 92%); }
+  .inbox .msg[data-odd="1"] { margin-left: 0; margin-right: 44px; }
 }
-@media (max-width: 1080px) { .build { width: 86%; } }
+@media (orientation: portrait) and (max-width: 1100px) { .inbox { justify-content: center; } }
+/* a phone with the height for it says what we do under the headline */
+@media (orientation: portrait) and (max-width: 700px) and (min-height: 740px) {
+  .hero .lead { display: block; margin-top: 16px; font-size: 16px; line-height: 1.45; }
+}
 
-/* ---------- upright phones: the made-up site fills the hero, one message rests on it ---------- */
-@media (orientation: portrait) and (max-width: 700px) {
-  .hero-side { min-height: 320px; }
-  .build { inset: 0; width: 100%; height: 100%; transform: none; border-radius: 18px; }
-  .b-bar { height: 32px; }
-  .inbox { inset: auto 0 0 0; height: auto; max-height: 100%; padding: 0 10px 10px; gap: 8px; }
-  .inbox .msg { width: min(300px, 92%); }
-  .inbox .msg[data-odd="1"] { margin-left: auto; }
-}
+/* ---------- the team: the second person's photo sits on the other side ---------- */
+.founder.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); }
+.founder.flip figure { order: 2; transform: rotate(3deg); }
+.founder-links { display: flex; flex-wrap: wrap; gap: 12px 26px; margin-top: 26px; }
+@media (max-width: 800px) { .founder.flip { grid-template-columns: 1fr; } .founder.flip figure { order: 0; } }
 
 /* ---------- phones: forms and numbered lists fit the screen ---------- */
 /* A text field asks for about 20 characters of room by default; let every form column shrink to the screen. */

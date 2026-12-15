@@ -1,6 +1,5 @@
 import { Link } from "wouter";
 import { FxLayer } from "../components/fx/FxLayer";
-import { SiteBuild } from "../components/SiteBuild";
 import { Arrow, Chip, Icon, Msg, Qa, Reply, Shot, TextLink, Title, WaButton, messageFor } from "../components/ui";
 import { asset, caseStudies, homeFaq, leadMessages, pricing, process, projectById, projects, replies, services, site } from "../site.config";
 
@@ -43,7 +42,6 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-side">
-            <SiteBuild />
             <div className="inbox" data-inbox="" data-intro="" aria-label="Example messages. Tap one to send it to us on WhatsApp">
               {leadMessages.map((m, i) => <Msg key={i} m={m} where="hero_inbox" live={i === 2} />)}
             </div>

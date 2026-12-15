@@ -28,9 +28,19 @@ function Hydrated() {
   return null;
 }
 
+/**
+ * The current path without its trailing slash. Pages are prerendered as /about but served at /about/:
+ * read raw, that slash looks like a page change right after hydration, which rebuilt the page and
+ * started its motion twice.
+ */
+function usePagePath() {
+  const [loc] = useLocation();
+  return loc.replace(/\/+$/, "") || "/";
+}
+
 /** Keeps title, description and canonical right after client-side navigation. */
 function HeadSync() {
-  const [loc] = useLocation();
+  const loc = usePagePath();
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -51,7 +61,7 @@ function HeadSync() {
  * so the content a visitor (or a speed test) lands on is painted at once.
  */
 function RouteFade({ children }: { children: ReactNode }) {
-  const [loc] = useLocation();
+  const loc = usePagePath();
   const first = useRef(true);
   const fade = !first.current;
   useEffect(() => { first.current = false; }, [loc]);
